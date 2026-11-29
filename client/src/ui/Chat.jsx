@@ -14,6 +14,7 @@ const SYS = {
   away: 'النت فصل 📶',
   back: 'رجوع تاني 👋',
   newHost: 'المضيف الجديد 👑',
+  benched: 'هيلعب من الجولة الجاية لما يرجع ⏸️',
 };
 const ERR = { slow: 'بالراحة شوية، استنى ثانية وابعت تاني', repeat: 'نفس الرسالة اتبعتت لسه', empty: 'الرسالة فاضية', not_member: 'انت مش في الأوضة' };
 const time = (t) => new Date(t).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });

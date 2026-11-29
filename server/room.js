@@ -17,6 +17,16 @@ export const COLORS = ['magenta', 'lime', 'cyan', 'orange', 'violet', 'yellow', 
 const token = () => randomBytes(16).toString('hex');
 const pid = () => 'p' + randomBytes(5).toString('hex');
 export const MISSION_ARMS = ['on', 'optional'];
+// Phase 1 switches (0 / 'off' = the old behaviour). Read once at start.
+const envMs = (k, d) => (process.env[k] === undefined ? d : Math.max(0, Number(process.env[k]) || 0));
+// R-02: a player offline this long during the rules screen stops holding up the next round
+export const BRIEF_AWAY_MS = envMs('BRIEF_AWAY_MS', 20000);
+// R-02b: a phone host offline this long hands the controls to the longest-connected player
+export const HOST_AWAY_MS = envMs('HOST_AWAY_MS', 60000);
+// QA-11: opt-in games end early once every engaged player is done (idle players don't hold the round)
+export const AFK_END = process.env.AFK_END !== 'off';
+// offline this long = not engaged (same grace as startGame's roster)
+const AWAY_GRACE_MS = 20000;
 
 export class Room {
   constructor(code, { mode = 'medium', format = 'party', missionsArm = null } = {}) {
@@ -138,11 +148,11 @@ export class Room {
     return name;
   }
 
-  setConnected(id, on) {
+  setConnected(id, on, now = Date.now()) {
     const p = this.player(id);
     if (!p) return;
     p.connected = on;
-    p.awaySince = on ? null : Date.now();
+    p.awaySince = on ? null : now;
     if (on && p.awayAnnounced) {
       p.awayAnnounced = false;
       this.chat.system('back', p);
@@ -344,7 +354,7 @@ export class Room {
     }
     const players = roster.map((p) => ({ id: p.id, name: p.name }));
     const ctx = { rng, players, mode: this.settings.mode, seen: this.seen, now };
-    this.game = { id: g.id, roster: players, state: g.setup(ctx), startedAt: now };
+    this.game = { id: g.id, roster: players, state: g.setup(ctx), startedAt: now, lastInputAt: {} };
     this.round += 1;
     this.recent.push(g.id);
     this.phase = 'playing';
@@ -359,6 +369,8 @@ export class Room {
   input(id, inp, now) {
     if (this.phase !== 'playing' || !this.game || !this.game.roster.some((p) => p.id === id)) return;
     if (!inp || typeof inp.type !== 'string') return;
+    // QA-11: any input counts as being present, even one the game then ignores
+    this.game.lastInputAt[id] = now;
     const g = getGame(this.game.id);
     const next = g.onInput(this.game.state, id, inp, this.gameCtx(now));
     if (next !== this.game.state) {
@@ -368,6 +380,7 @@ export class Room {
   }
 
   tick(now) {
+    this.handOverHost(now);
     for (const p of this.players) {
       if (!p.connected && !p.awayAnnounced && p.awaySince && now - p.awaySince > 8000) {
         p.awayAnnounced = true;
@@ -385,8 +398,9 @@ export class Room {
           this.touch();
         }
       }
-      if (g.isComplete(this.game.state, ctx) || now >= this.phaseEndsAt + 2000) this.finishGame(now);
+      if (g.isComplete(this.game.state, this.completionCtx(g, ctx, now)) || now >= this.phaseEndsAt + 2000) this.finishGame(now);
     } else if (this.phase === 'briefing') {
+      this.benchAway(now);
       if (this.players.some((p) => !p.excluded) && !this.waitingOn().length) this.advanceFromBriefing(now);
     } else if (this.phase === 'boat' && this.boat) {
       const n = boatTick(this.boat, this.boatCtx(now));
@@ -395,6 +409,51 @@ export class Room {
         this.touch();
       }
     }
+  }
+
+  // QA-11: for games that opt in (afkMs + isDone), a player who is not done AND idle (offline past the
+  // grace, or no input for afkMs) no longer holds the round open. Finished players stay in the check.
+  // resolve() still gets the full roster, so a player who stays idle scores exactly the timeout result.
+  completionCtx(g, ctx, now) {
+    if (!AFK_END || !g.afkMs || !g.isDone || !this.game) return ctx;
+    const last = this.game.lastInputAt;
+    const idle = (id) => {
+      const p = this.player(id);
+      if (!p) return true;
+      const present = p.connected || (p.awaySince && now - p.awaySince < AWAY_GRACE_MS);
+      return !present || now - (last[id] ?? this.game.startedAt) >= g.afkMs;
+    };
+    const keep = ctx.players.filter((rp) => g.isDone(this.game.state, rp.id) || !idle(rp.id));
+    // never judge an empty room: if nobody is done or active, the timer decides as before
+    return keep.length && keep.length < ctx.players.length ? { ...ctx, players: keep } : ctx;
+  }
+
+  // R-02: during the rules screen, a player offline for BRIEF_AWAY_MS sits this round out instead of
+  // blocking it. They are back in automatically when they reconnect (addPlayer / enterBriefing).
+  benchAway(now) {
+    if (!BRIEF_AWAY_MS) return;
+    let changed = false;
+    for (const p of this.players) {
+      if (p.connected || p.excluded || !p.awaySince || now - p.awaySince < BRIEF_AWAY_MS) continue;
+      p.excluded = true;
+      this.ready = this.ready.filter((x) => x !== p.id);
+      this.chat.system('benched', p);
+      changed = true;
+    }
+    if (changed) this.touch();
+  }
+
+  // R-02b: a phone host offline for HOST_AWAY_MS hands the controls to the longest-connected player,
+  // so the party can still skip, end or start. A big-screen room keeps its screen as host.
+  handOverHost(now) {
+    if (!HOST_AWAY_MS || this.displayToken || !this.hostId || this.phase === 'ended') return;
+    const h = this.player(this.hostId);
+    if (!h || h.connected || !h.awaySince || now - h.awaySince < HOST_AWAY_MS) return;
+    const heir = this.players.find((x) => x.id !== h.id && x.connected && !x.excluded);
+    if (!heir) return;
+    this.hostId = heir.id;
+    this.chat.system('newHost', heir);
+    this.touch();
   }
 
   finishGame(now, skipped = false) {

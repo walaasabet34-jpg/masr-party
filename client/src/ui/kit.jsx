@@ -287,6 +287,110 @@ export function HoldButton({ label, onDone, ms = 900, color = 'lime', className 
   );
 }
 
+// R-03: a plain tap starts a 3 s countdown that can be cancelled; holding still starts at once.
+// `ok` is re-checked when the countdown ends (e.g. Basra needs exactly 2 or 4 players).
+export function StartButton({ label, onStart, ok, color = 'lime', className = '', holdMs = 900, seconds = 3 }) {
+  const [p, setP] = useState(0);
+  const [left, setLeft] = useState(null);
+  const [note, setNote] = useState(null);
+  const okRef = useRef(ok);
+  okRef.current = ok;
+  const t0 = useRef(null);
+  const raf = useRef(0);
+  const tick = useRef(0);
+  const fire = () => {
+    clearInterval(tick.current);
+    setLeft(null);
+    if (!okRef.current) {
+      setNote(T.startChanged);
+      haptic.heavy();
+      return;
+    }
+    sfx.go();
+    haptic.heavy();
+    onStart();
+  };
+  const cancel = () => {
+    clearInterval(tick.current);
+    setLeft(null);
+  };
+  const countdown = () => {
+    setNote(null);
+    setLeft(seconds);
+    sfx.pop();
+    let n = seconds;
+    clearInterval(tick.current);
+    tick.current = setInterval(() => {
+      n -= 1;
+      if (n <= 0) fire();
+      else setLeft(n);
+    }, 1000);
+  };
+  const step = () => {
+    const f = Math.min(1, (performance.now() - t0.current) / holdMs);
+    setP(f);
+    if (f >= 1) {
+      t0.current = null;
+      setP(0);
+      fire();
+      return;
+    }
+    raf.current = requestAnimationFrame(step);
+  };
+  const down = () => {
+    if (left !== null) return;
+    t0.current = performance.now();
+    raf.current = requestAnimationFrame(step);
+  };
+  const up = (tap = true) => {
+    cancelAnimationFrame(raf.current);
+    const held = t0.current !== null;
+    t0.current = null;
+    setP(0);
+    if (tap && held && left === null) countdown();
+  };
+  useEffect(() => () => {
+    clearInterval(tick.current);
+    cancelAnimationFrame(raf.current);
+  }, []);
+  useEffect(() => {
+    if (!ok && left !== null) {
+      cancel();
+      setNote(T.startChanged);
+    }
+  }, [ok]);
+  if (left !== null)
+    return (
+      <div className={`flex gap-2 ${className}`}>
+        <div className="brutal flex-1 rounded-3xl px-6 py-5 text-center font-display font-black text-2xl text-black" style={{ background: HEX[color] }} aria-live="assertive">
+          {T.startingIn(left)}
+        </div>
+        <button type="button" autoFocus onClick={cancel} onKeyDown={(e) => e.key === 'Escape' && cancel()} className="press brutal rounded-3xl bg-white px-5 font-display font-black text-xl text-black">
+          {T.startCancel}
+        </button>
+      </div>
+    );
+  return (
+    <div className={className}>
+      <button
+        type="button"
+        data-nokey="1"
+        onPointerDown={down}
+        onPointerUp={() => up(true)}
+        onPointerLeave={() => up(false)}
+        onPointerCancel={() => up(false)}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !e.repeat && left === null && countdown()}
+        className="relative w-full overflow-hidden brutal rounded-3xl px-6 py-5 font-display font-black text-2xl text-black"
+        style={{ background: '#fff' }}
+      >
+        <span className="absolute inset-y-0 right-0" style={{ width: `${p * 100}%`, background: HEX[color] }} />
+        <span className="relative">{label}</span>
+      </button>
+      {note && <div className="mt-2 text-center text-sm font-black text-orange" role="status">{note}</div>}
+    </div>
+  );
+}
+
 export const playerMap = (snap) => Object.fromEntries((snap?.players ?? []).map((p) => [p.id, p]));
 export const useGameMeta = (id) => {
   const { metaById } = useMetas();
