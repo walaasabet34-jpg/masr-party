@@ -198,10 +198,17 @@ export const playerExited = safe((room, player, reason) => exit(room, player.id,
 function endNight(room, reason, now) {
   const r = info(room);
   if (!r.nightStartedAt) return;
+  // R-05/R-15: network round-trip of the phones at the end of the night, as two numbers only
+  // (never per player, never an address) to decide the hosting region on real data
+  const rtts = (room.netRtts?.() ?? []).filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
+  const pct = (q) => (rtts.length ? Math.round(rtts[Math.min(rtts.length - 1, Math.floor(q * rtts.length))]) : null);
   roomEvent(room, 'party_ended', {
     end_reason: reason,
     rounds_completed: r.roundsThisNight,
     night_duration_ms: now - r.nightStartedAt,
+    rtt_median_ms: pct(0.5),
+    rtt_p90_ms: pct(0.9),
+    rtt_samples: rtts.length,
   });
   r.nightStartedAt = null;
 }

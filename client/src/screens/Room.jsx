@@ -568,6 +568,9 @@ function ReadyList({ snap, big }) {
 
 function PausedBanner({ snap }) {
   const away = snap.phase === 'briefing' ? snap.players.filter((p) => !p.connected && !p.excluded) : [];
+  // R-04: the server no longer re-sends the room every second just to move this counter
+  const t = useNow(away.length ? 1000 : 60000);
+  const awaySec = (p) => Math.max(0, Math.round((p.awaySince ? t - p.awaySince : p.awayFor) / 1000));
   // R-02: after benching offline players, fewer than 2 may be left; say why nothing starts
   const live = snap.players.filter((p) => p.connected && !p.excluded).length;
   if (!away.length && snap.phase === 'briefing' && live < 2)
@@ -587,7 +590,7 @@ function PausedBanner({ snap }) {
           <div key={p.id} className="flex items-center gap-2 rounded-2xl bg-black/15 px-2 py-1">
             <Avatar p={p} size={26} />
             <span className="font-display font-black text-sm">{p.name}</span>
-            <span className="text-xs">{T.awayFor(Math.round(p.awayFor / 1000))}</span>
+            <span className="text-xs">{T.awayFor(awaySec(p))}</span>
             {isControl(snap) && (
               <button type="button" onClick={() => api.exclude(p.id)} className="rounded-full bg-black px-2 py-0.5 text-xs font-black text-white">
                 {T.playWithout(p.name)}

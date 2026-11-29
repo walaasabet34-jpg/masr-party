@@ -366,13 +366,14 @@ export class Room {
     return { rng, players: this.game.roster, mode: this.settings.mode, seen: this.seen, now };
   }
 
-  input(id, inp, now) {
+  // net: the server's own round-trip estimate for this player's socket ({ rtt, rttVar, pushMs } or null)
+  input(id, inp, now, net = null) {
     if (this.phase !== 'playing' || !this.game || !this.game.roster.some((p) => p.id === id)) return;
     if (!inp || typeof inp.type !== 'string') return;
     // QA-11: any input counts as being present, even one the game then ignores
     this.game.lastInputAt[id] = now;
     const g = getGame(this.game.id);
-    const next = g.onInput(this.game.state, id, inp, this.gameCtx(now));
+    const next = g.onInput(this.game.state, id, inp, { ...this.gameCtx(now), net });
     if (next !== this.game.state) {
       this.game.state = next;
       this.touch();
@@ -660,6 +661,7 @@ export class Room {
         sticker: p.sticker,
         connected: p.connected,
         awayFor: p.awaySince ? now - p.awaySince : 0,
+        awaySince: p.awaySince ?? null, // R-04: screens count the away time themselves
         excluded: p.excluded,
         late: p.late,
         stats: { points: this.phase === 'boat' ? this.boat.points[p.id] ?? 0 : p.stats.points },

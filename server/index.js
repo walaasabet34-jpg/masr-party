@@ -11,6 +11,7 @@ import { posthogLogger, shutdownPosthogLogs } from './posthog-logs.js';
 import * as analytics from './analytics.js';
 import { createRoomGuard } from './lib/guard.js';
 import { createLimiter, clientKey, forwardedHops } from './lib/ratelimit.js';
+import { createPushScheduler } from './lib/pushsched.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'client', 'dist');
 const PORT = Number(process.env.PORT) || 8787;
@@ -34,7 +35,11 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type': 'application/json' });
-    return res.end(JSON.stringify({ ok: true, version: '0.3.0', cards: 'egyptian-basra', scoring: 'points', rooms: rooms.size, uptime: Math.round(process.uptime()) }));
+    // R-05: activeRooms/players tell whether a deploy now would cut a live party (counts only)
+    const t = Date.now();
+    const live = [...rooms.values()].filter((r) => [...conns].some((c) => c.room === r) || t - r.lastActive < 10 * 60 * 1000);
+    const players = [...conns].filter((c) => c.room && c.role === 'player').length;
+    return res.end(JSON.stringify({ ok: true, version: '0.3.0', cards: 'egyptian-basra', scoring: 'points', rooms: rooms.size, activeRooms: live.length, players, uptime: Math.round(process.uptime()) }));
   }
   if (url.pathname === '/api/info') {
     res.writeHead(200, { 'content-type': 'application/json' });
@@ -103,10 +108,35 @@ function send(c, obj) {
   if (c.ws.readyState === 1) c.ws.send(JSON.stringify(obj));
 }
 
+// R-04: room state goes out at most once per PUSH_MIN_MS per room (leading edge: the first change after a
+// quiet spell is sent at once; changes inside the window are coalesced into one send at its end). The
+// snapshot is always built at send time, so serverNow (the clients' clock sync) is never stale.
+// PUSH_MIN_MS=0 restores "send on every change".
+const PUSH_MIN_MS = process.env.PUSH_MIN_MS === undefined ? 60 : Math.max(0, Number(process.env.PUSH_MIN_MS) || 0);
+
 function push(room) {
   const now = Date.now();
+  const v = room.version;
   for (const c of conns) if (c.room === room) send(c, { t: 'room:state', a: [room.snapshot(c, now)] });
-  room.sentVersion = room.version;
+  room.sentVersion = v; // only once every snapshot was built: a throw leaves it unsent and retried
+}
+const pusher = createPushScheduler({
+  minMs: PUSH_MIN_MS,
+  // deferred sends run from a timer, outside the request/tick guards: guard them too (ST-01)
+  send: (room) => guard(room, 'push', () => push(room)),
+  // a deferred send only goes out if the room still exists and actually changed since the last send
+  isLive: (room) => rooms.get(room.code) === room && room.version !== room.sentVersion,
+});
+const schedulePush = (room) => pusher.schedule(room);
+
+// a connection that just joined/created/attached gets its own snapshot right away
+function pushTo(c) {
+  if (c.room) send(c, { t: 'room:state', a: [c.room.snapshot(c, Date.now())] });
+}
+
+function dropRoom(room) {
+  pusher.cancel(room);
+  rooms.delete(room.code);
 }
 
 function closeRoom(room, reason) {
@@ -116,7 +146,7 @@ function closeRoom(room, reason) {
     send(c, { t: 'room:closed', a: [reason] });
     c.room = null;
   }
-  rooms.delete(room.code);
+  dropRoom(room);
 }
 
 // ST-01: one failing room must not crash the process (every room lives in this process's memory)
@@ -130,7 +160,46 @@ const guard = createRoomGuard({
   },
 });
 
+// R-15: round-trip per connection, measured on the server (TCP-style smoothing). The phone only echoes the
+// server's own timestamp, so it can't claim a number of its own. Old tabs that don't echo stay "unknown".
+const PING_EVERY_MS = 5000;
+function netPing(c) {
+  if (c.pingTs) return; // previous one still out
+  c.pingTs = Date.now();
+  send(c, { t: 'net:ping', a: [c.pingTs] });
+}
+// An echo can be delayed (backgrounded tab, busy phone, or on purpose) but never sped up, so: samples
+// over 3 s are dropped, the first one can't seed above 500 ms, the value used is capped at 400 ms
+// (jitter at 150 ms), and "could they have seen it yet?" uses the lowest recent sample.
+const RTT_CAP = 400;
+const VAR_CAP = 150;
+function netSample(c, ts) {
+  if (typeof ts !== 'number' || ts !== c.pingTs) return;
+  c.pingTs = null;
+  const x = Date.now() - ts;
+  if (x < 0 || x > 3000) return;
+  if (c.rtt == null) {
+    c.rtt = Math.min(x, 500);
+    c.rttVar = c.rtt / 2;
+  } else {
+    c.rttVar = 0.75 * c.rttVar + 0.25 * Math.abs(x - c.rtt);
+    c.rtt = 0.875 * c.rtt + 0.125 * x;
+  }
+  c.rttRecent = [...(c.rttRecent ?? []), x].slice(-6);
+  // a reconnecting phone starts from its last estimate instead of "unknown"
+  if (c.room && c.playerId) (c.room.netMemo ??= {})[c.playerId] = { rtt: c.rtt, rttVar: c.rttVar, rttMin: Math.min(...c.rttRecent) };
+}
+function netOf(c) {
+  const memo = c.room?.netMemo?.[c.playerId];
+  if (c.rtt == null && !memo) return null;
+  const rtt = c.rtt ?? memo.rtt;
+  const rttVar = c.rtt != null ? c.rttVar : memo.rttVar;
+  const rttMin = c.rttRecent?.length ? Math.min(...c.rttRecent) : memo?.rttMin ?? rtt;
+  return { rtt: Math.min(rtt, RTT_CAP), rttVar: Math.min(rttVar, VAR_CAP), rttMin: Math.min(rttMin, RTT_CAP), pushMs: PUSH_MIN_MS };
+}
+
 function wireChat(room) {
+  if (!room.netRtts) room.netRtts = () => [...conns].filter((c) => c.room === room && c.role === 'player' && c.rtt != null).map((c) => c.rtt);
   if (room.onChat) return;
   room.onChat = (m) => {
     for (const c of conns) if (c.room === room) send(c, { t: 'chat:msg', a: [m] });
@@ -147,6 +216,7 @@ function bind(c, room, role, playerId = null) {
   // full history for whoever (re)joins, sent right after the join reply (see the dispatcher);
   // the client merges by id, so nothing shows twice
   c.needsHistory = true;
+  c.needsSnap = true;
 }
 
 const handlers = {
@@ -230,7 +300,10 @@ const handlers = {
     c.room?.setStep(c.playerId, step);
   },
   'game:input'(c, inp) {
-    c.room?.input(c.playerId, inp, Date.now());
+    c.room?.input(c.playerId, inp, Date.now(), netOf(c));
+  },
+  'net:pong'(c, ts) {
+    netSample(c, ts);
   },
 
   'mission:claim'(c) {
@@ -295,7 +368,7 @@ const handlers = {
     c.room = null;
     if (leaving) analytics.playerExited(room, leaving, 'left');
     if (room.closed) guard(room, 'close', () => closeRoom(room, room.closed));
-    else guard(room, 'push', () => push(room));
+    else guard(room, 'push', () => schedulePush(room));
   },
 };
 const who = (c) => (c.role === 'display' ? 'display' : c.playerId);
@@ -309,6 +382,11 @@ wss.on('connection', (ws, req) => {
     console.log('x-forwarded-for hops on first connection:', forwardedHops(req));
   }
   conns.add(c);
+  netPing(c);
+  c.pingTimer = setInterval(() => {
+    c.pingTs = null; // a lost echo must not block the next one
+    netPing(c);
+  }, PING_EVERY_MS);
   ws.on('message', (raw) => {
     const str = raw.toString();
     if (str === 'ping') return ws.send('pong');
@@ -338,6 +416,7 @@ wss.on('connection', (ws, req) => {
     }
     const h = handlers[msg?.t];
     if (!h) return;
+    if (msg.t === 'net:pong') return h(c, ...(Array.isArray(msg.a) ? msg.a : [])); // no room bookkeeping for echoes
     const before = c.room;
     let result;
     try {
@@ -348,20 +427,25 @@ wss.on('connection', (ws, req) => {
       result = { ok: false, error: 'server_error' };
     }
     if (typeof msg.id === 'number') send(c, { ack: msg.id, a: [result ?? { ok: true }] });
+    if (c.needsSnap && c.room) {
+      c.needsSnap = false;
+      guard(c.room, 'push', () => pushTo(c));
+    }
     if (c.needsHistory && c.room) {
       c.needsHistory = false;
       send(c, { t: 'chat:history', a: [c.room.chat.since(0)] });
     }
     for (const r of new Set([before, c.room])) if (r && rooms.has(r.code)) guard(r, 'observe', () => analytics.observe(r, msg.t));
-    for (const r of new Set([before, c.room])) if (r && rooms.has(r.code) && r.version !== r.sentVersion) guard(r, 'push', () => push(r));
+    for (const r of new Set([before, c.room])) if (r && rooms.has(r.code) && r.version !== r.sentVersion) guard(r, 'push', () => schedulePush(r));
   });
   ws.on('close', () => {
+    clearInterval(c.pingTimer);
     conns.delete(c);
     if (c.room && c.role === 'player') {
       const room = c.room;
       guard(room, 'disconnect', () => {
         room.setConnected(c.playerId, false);
-        push(room);
+        schedulePush(room);
       });
     }
   });
@@ -373,24 +457,26 @@ setInterval(() => {
   for (const room of [...rooms.values()]) {
     if (room.closed) {
       guard(room, 'close', () => closeRoom(room, room.closed));
-      rooms.delete(room.code);
+      dropRoom(room);
       continue;
     }
     if (now - room.lastActive > ROOM_IDLE_MS && ![...conns].some((c) => c.room === room)) {
       guard(room, 'idle', () => analytics.roomClosed(room, 'idle'));
-      rooms.delete(room.code);
+      dropRoom(room);
       continue;
     }
     guard(room, 'tick', () => room.tick(now));
     guard(room, 'observe', () => analytics.observe(room, 'tick', now));
-    if (room.version !== room.sentVersion) guard(room, 'push', () => push(room));
+    if (room.version !== room.sentVersion) guard(room, 'push', () => schedulePush(room));
   }
 }, 100);
 
-// Heartbeat so away-timers on screens keep moving even when nothing else changes.
+// R-04: no more once-a-second full snapshots for away timers: snapshots carry awaySince and screens
+// count the time themselves. Tabs still running the previous build only read awayFor, so while someone
+// is away on the rules screen the room is refreshed every 5 s (instead of every second).
 setInterval(() => {
-  for (const room of rooms.values()) if (room.players.some((p) => !p.connected)) room.touch();
-}, 1000);
+  for (const room of rooms.values()) if (room.phase === 'briefing' && room.players.some((p) => !p.connected && !p.excluded)) room.touch();
+}, 5000).unref();
 
 server.listen(PORT, () => {
   console.log(`طلقة شغّالة على http://localhost:${PORT}`);
@@ -410,9 +496,14 @@ process.on('uncaughtException', (e) => {
   Promise.race([Promise.all([shutdownPosthogLogs(), analytics.shutdownAnalytics()]), new Promise((r) => setTimeout(r, 2000))]).finally(() => process.exit(1));
 });
 
+// R-05: on a deploy/restart, tell every open phone and screen why the party ended (instead of a
+// generic "party gone"), give the sockets a moment to flush, then exit.
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, async () => {
-    await Promise.all([shutdownPosthogLogs(), analytics.shutdownAnalytics()]);
+    for (const room of [...rooms.values()]) guard(room, 'close', () => closeRoom(room, 'server_update'));
+    const until = Date.now() + 1500;
+    while (Date.now() < until && [...conns].some((c) => c.ws.bufferedAmount > 0)) await new Promise((r) => setTimeout(r, 50));
+    await Promise.race([Promise.all([shutdownPosthogLogs(), analytics.shutdownAnalytics()]), new Promise((r) => setTimeout(r, 3000))]);
     process.exit(0);
   });
 }

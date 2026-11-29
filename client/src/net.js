@@ -168,6 +168,9 @@ export function request(t, ...a) {
   });
 }
 
+// R-15: echo the server's timestamp untouched so it can measure the round trip itself
+handlers['net:ping'] = (ts) => emit('net:pong', ts);
+
 handlers['room:state'] = (snap) => {
   const off = snap.serverNow - Date.now();
   const clockOffset = state.clockOffset === 0 ? off : state.clockOffset * 0.7 + off * 0.3;
