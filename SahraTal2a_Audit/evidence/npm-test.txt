@@ -1,0 +1,332 @@
+
+> masr-party@0.3.0 test
+> node --test server/test/*.test.js
+
+TAP version 13
+# Subtest: server analytics: each lifecycle event once, refresh-safe, no personal data
+ok 1 - server analytics: each lifecycle event once, refresh-safe, no personal data
+  ---
+  duration_ms: 12470.825008
+  type: 'test'
+  ...
+# Subtest: cleanChat keeps Arabic, English and emoji, drops control and bidi tricks
+ok 2 - cleanChat keeps Arabic, English and emoji, drops control and bidi tricks
+  ---
+  duration_ms: 1.20815
+  type: 'test'
+  ...
+# Subtest: chat: room isolation, identity, limits, dedupe and history after reconnect
+ok 3 - chat: room isolation, identity, limits, dedupe and history after reconnect
+  ---
+  duration_ms: 15275.749264
+  type: 'test'
+  ...
+# Subtest: captures: sums, multiple groups, face cards, and invalid groups
+ok 4 - captures: sums, multiple groups, face cards, and invalid groups
+  ---
+  duration_ms: 2.555842
+  type: 'test'
+  ...
+# Subtest: ordinary basra, jack sweep, Komi special cases and empty floor
+ok 5 - ordinary basra, jack sweep, Komi special cases and empty floor
+  ---
+  duration_ms: 1.183617
+  type: 'test'
+  ...
+# Subtest: forged actions, replay, wrong turn, illegal sums and skipped capture are ignored
+ok 6 - forged actions, replay, wrong turn, illegal sums and skipped capture are ignored
+  ---
+  duration_ms: 0.250107
+  type: 'test'
+  ...
+# Subtest: private views hide every opponent hand and deck, including display and host
+ok 7 - private views hide every opponent hand and deck, including display and host
+  ---
+  duration_ms: 0.457341
+  type: 'test'
+  ...
+# Subtest: complete matches with 2 and 4 players conserve 52 cards, score once and finish at 101
+ok 8 - complete matches with 2 and 4 players conserve 52 cards, score once and finish at 101
+  ---
+  duration_ms: 91.380983
+  type: 'test'
+  ...
+# Subtest: 26-26 carries majority bonus; leftovers go to last capturer without a basra
+ok 9 - 26-26 carries majority bonus; leftovers go to last capturer without a basra
+  ---
+  duration_ms: 0.369685
+  type: 'test'
+  ...
+# Subtest: card rooms start only with 2 or 4 connected seats and do not expose late hands
+ok 10 - card rooms start only with 2 or 4 connected seats and do not expose late hands
+  ---
+  duration_ms: 1.22778
+  type: 'test'
+  ...
+# Subtest: full party flow with display host, 3 phones, reconnect and points
+ok 11 - full party flow with display host, 3 phones, reconnect and points
+  ---
+  duration_ms: 12424.241527
+  type: 'test'
+  ...
+# Subtest: Egyptian Basra: two sockets play a full hand, see private cards and continue
+ok 12 - Egyptian Basra: two sockets play a full hand, see private cards and continue
+  ---
+  duration_ms: 3784.365556
+  type: 'test'
+  ...
+# Subtest: the six old games are gone and the six new ones are offered
+ok 13 - the six old games are gone and the six new ones are offered
+  ---
+  duration_ms: 1.70365
+  type: 'test'
+  ...
+# Subtest: multiple-choice games: 4 different options and the right answer marked
+ok 14 - multiple-choice games: 4 different options and the right answer marked
+  ---
+  duration_ms: 14.155408
+  type: 'test'
+  ...
+# Subtest: number rush: tapping 1..12 in order wins; a wrong tap costs time
+ok 15 - number rush: tapping 1..12 in order wins; a wrong tap costs time
+  ---
+  duration_ms: 1.465245
+  type: 'test'
+  ...
+# Subtest: penalty kicks: one match, turns alternate, a pick stays secret until both lock in
+ok 16 - penalty kicks: one match, turns alternate, a pick stays secret until both lock in
+  ---
+  duration_ms: 0.638479
+  type: 'test'
+  ...
+# Subtest: penalty kicks: more goals after 3 each wins 2; fans who called it before the first kick get 1
+ok 17 - penalty kicks: more goals after 3 each wins 2; fans who called it before the first kick get 1
+  ---
+  duration_ms: 0.939993
+  type: 'test'
+  ...
+# Subtest: penalty kicks: a tie goes to extra kicks; still tied after them, both get 1
+ok 18 - penalty kicks: a tie goes to extra kicks; still tied after them, both get 1
+  ---
+  duration_ms: 0.358534
+  type: 'test'
+  ...
+# Subtest: penalty kicks: extra kicks stop as soon as a pair is decided
+ok 19 - penalty kicks: extra kicks stop as soon as a pair is decided
+  ---
+  duration_ms: 0.777856
+  type: 'test'
+  ...
+# Subtest: penalty kicks: no shot is a miss, no dive lets a shot in
+ok 20 - penalty kicks: no shot is a miss, no dive lets a shot in
+  ---
+  duration_ms: 0.455679
+  type: 'test'
+  ...
+# Subtest: penalty kicks: if a player in the match is removed, the other wins and the round ends
+ok 21 - penalty kicks: if a player in the match is removed, the other wins and the round ends
+  ---
+  duration_ms: 0.623911
+  type: 'test'
+  ...
+# Subtest: who said it: anonymous answers, guesses score for guessers and authors
+ok 22 - who said it: anonymous answers, guesses score for guessers and authors
+  ---
+  duration_ms: 1.211246
+  type: 'test'
+  ...
+# Subtest: who said it: fewer than two answers ends with no points
+ok 23 - who said it: fewer than two answers ends with no points
+  ---
+  duration_ms: 0.337261
+  type: 'test'
+  ...
+# Subtest: removing a player mid-round drops them from the round, and every game still finishes
+ok 24 - removing a player mid-round drops them from the round, and every game still finishes
+  ---
+  duration_ms: 36.186914
+  type: 'test'
+  ...
+# Subtest: only the host can remove players, and never the host
+ok 25 - only the host can remove players, and never the host
+  ---
+  duration_ms: 0.256238
+  type: 'test'
+  ...
+# Subtest: missions experiment: arm, claim/answer events, first tap kept, junk dropped
+ok 26 - missions experiment: arm, claim/answer events, first tap kept, junk dropped
+  ---
+  duration_ms: 106.174532
+  type: 'test'
+  ...
+# Subtest: funnel-fix gaps: late joiner enters the player funnel, Basra match completes once
+ok 27 - funnel-fix gaps: late joiner enters the player funnel, Basra match completes once
+  ---
+  duration_ms: 173.383636
+  type: 'test'
+  ...
+# Subtest: all 30 games resolve through server scoring with finite values and no confirmation state
+ok 28 - all 30 games resolve through server scoring with finite values and no confirmation state
+  ---
+  duration_ms: 30.721055
+  type: 'test'
+  ...
+# Subtest: missions reward once, skipped rounds are neutral, tied champions are all shown
+ok 29 - missions reward once, skipped rounds are neutral, tied champions are all shown
+  ---
+  duration_ms: 0.727677
+  type: 'test'
+  ...
+# Subtest: boat plays all five parts with automatic turns, safe pyramid retries and points awards
+ok 30 - boat plays all five parts with automatic turns, safe pyramid retries and points awards
+  ---
+  duration_ms: 1.868755
+  type: 'test'
+  ...
+# Subtest: boat ride: losses stop at 5 per player, getting off still pays +3
+ok 31 - boat ride: losses stop at 5 per player, getting off still pays +3
+  ---
+  duration_ms: 0.492302
+  type: 'test'
+  ...
+# Subtest: a normal loss scores 0 with no deduction; only stated worst cases cost 1, with a reason
+ok 32 - a normal loss scores 0 with no deduction; only stated worst cases cost 1, with a reason
+  ---
+  duration_ms: 1.045849
+  type: 'test'
+  ...
+# Subtest: mission: +2 agent, −1 target, once, and only the target can confirm
+ok 33 - mission: +2 agent, −1 target, once, and only the target can confirm
+  ---
+  duration_ms: 0.433425
+  type: 'test'
+  ...
+# Subtest: mission: answering a prank on me leaves my own open mission untouched
+ok 34 - mission: answering a prank on me leaves my own open mission untouched
+  ---
+  duration_ms: 0.548752
+  type: 'test'
+  ...
+# Subtest: mission: with two pranks waiting, the answer lands on the claim it names
+ok 35 - mission: with two pranks waiting, the answer lands on the claim it names
+  ---
+  duration_ms: 0.316461
+  type: 'test'
+  ...
+# Subtest: mission: claiming my own mission while a prank on me waits keeps both separate
+ok 36 - mission: claiming my own mission while a prank on me waits keeps both separate
+  ---
+  duration_ms: 0.400302
+  type: 'test'
+  ...
+# Subtest: quick night opens with an easy game that fits the players
+ok 37 - quick night opens with an easy game that fits the players
+  ---
+  duration_ms: 28.865976
+  type: 'test'
+  ...
+# Subtest: quick night respects the host's game list
+ok 38 - quick night respects the host's game list
+  ---
+  duration_ms: 11.817164
+  type: 'test'
+  ...
+# Subtest: the opener rule is only for quick nights, and only for the first round
+ok 39 - the opener rule is only for quick nights, and only for the first round
+  ---
+  duration_ms: 4.194323
+  type: 'test'
+  ...
+# Subtest: quick night ends after round 5 with awards, and play again restarts it
+ok 40 - quick night ends after round 5 with awards, and play again restarts it
+  ---
+  duration_ms: 2.622733
+  type: 'test'
+  ...
+# Subtest: quick night over WebSockets with 2 and 3 players
+ok 41 - quick night over WebSockets with 2 and 3 players
+  ---
+  duration_ms: 36695.426531
+  type: 'test'
+  ...
+# Subtest: ranking: ties, fouls and "everyone ties" rules
+ok 42 - ranking: ties, fouls and "everyone ties" rules
+  ---
+  duration_ms: 2.003734
+  type: 'test'
+  ...
+# Subtest: Arabic answer matching for Herd Mentality
+ok 43 - Arabic answer matching for Herd Mentality
+  ---
+  duration_ms: 1.368487
+  type: 'test'
+  ...
+# Subtest: content does not repeat within a session until the bank is used up
+ok 44 - content does not repeat within a session until the bank is used up
+  ---
+  duration_ms: 0.310961
+  type: 'test'
+  ...
+# Subtest: late joiner sits out the running round and plays the next one
+ok 45 - late joiner sits out the running round and plays the next one
+  ---
+  duration_ms: 2.044634
+  type: 'test'
+  ...
+# Subtest: only the host controls the room; kicked players cannot return; locked rooms refuse strangers
+ok 46 - only the host controls the room; kicked players cannot return; locked rooms refuse strangers
+  ---
+  duration_ms: 0.385151
+  type: 'test'
+  ...
+# Subtest: phone host leaving hands the room to the longest-connected player
+ok 47 - phone host leaving hands the room to the longest-connected player
+  ---
+  duration_ms: 0.414965
+  type: 'test'
+  ...
+# Subtest: phone host leaving with nobody connected closes the party
+ok 48 - phone host leaving with nobody connected closes the party
+  ---
+  duration_ms: 0.404427
+  type: 'test'
+  ...
+# Subtest: points are applied once; losing does not block readiness and scores may be negative
+ok 49 - points are applied once; losing does not block readiness and scores may be negative
+  ---
+  duration_ms: 0.479124
+  type: 'test'
+  ...
+# Subtest: intensity filters content; roulette applies one signed points card
+ok 50 - intensity filters content; roulette applies one signed points card
+  ---
+  duration_ms: 2.660161
+  type: 'test'
+  ...
+# Subtest: one participating host and one guest can start; larger games unlock for the very next round
+ok 51 - one participating host and one guest can start; larger games unlock for the very next round
+  ---
+  duration_ms: 1.012265
+  type: 'test'
+  ...
+# Subtest: a pair cannot be forced to start with only one connected player
+ok 52 - a pair cannot be forced to start with only one connected player
+  ---
+  duration_ms: 1.068718
+  type: 'test'
+  ...
+# Subtest: rooms keep accepting more than two players up to their documented limits
+ok 53 - rooms keep accepting more than two players up to their documented limits
+  ---
+  duration_ms: 0.408441
+  type: 'test'
+  ...
+1..53
+# tests 53
+# suites 0
+# pass 53
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50108.35878

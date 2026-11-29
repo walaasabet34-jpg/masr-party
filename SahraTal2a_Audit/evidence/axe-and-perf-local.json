@@ -1,0 +1,273 @@
+{
+ "axe": {
+  "home-phone": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "count": 3,
+    "sample": [
+     ".rotate-3 :: Fix any of the following:   Element has insufficient color contrast of 3.84 (foreground color: #ffffff, background color: #ff1744, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1",
+     ".mt-10 :: Fix any of the following:   Element has insufficient color contrast of 3.03 (foreground color: #a3a3c2, background color: #394fa4, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "heading-order",
+    "impact": "moderate",
+    "help": "Heading levels should only increase by one",
+    "count": 1,
+    "sample": [
+     "h4 :: Fix any of the following:   Heading order invalid"
+    ]
+   },
+   {
+    "id": "landmark-one-main",
+    "impact": "moderate",
+    "help": "Document should have one main landmark",
+    "count": 1,
+    "sample": [
+     "html :: Fix all of the following:   Document does not have a main landmark"
+    ]
+   },
+   {
+    "id": "meta-viewport",
+    "impact": "critical",
+    "help": "Zooming and scaling must not be disabled",
+    "count": 1,
+    "sample": [
+     "meta[name=\"viewport\"] :: Fix any of the following:   user-scalable=no on <meta> tag disables zooming on mobile devices"
+    ]
+   },
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "help": "Page should contain a level-one heading",
+    "count": 1,
+    "sample": [
+     "html :: Fix all of the following:   Page must have a level-one heading"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "count": 14,
+    "sample": [
+     ".items-start :: Fix any of the following:   Some page content is not contained by landmarks",
+     ".mx-5.mt-6.relative :: Fix any of the following:   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "profile-join": [
+   {
+    "id": "landmark-one-main",
+    "impact": "moderate",
+    "help": "Document should have one main landmark",
+    "count": 1,
+    "sample": [
+     "html :: Fix all of the following:   Document does not have a main landmark"
+    ]
+   },
+   {
+    "id": "meta-viewport",
+    "impact": "critical",
+    "help": "Zooming and scaling must not be disabled",
+    "count": 1,
+    "sample": [
+     "meta[name=\"viewport\"] :: Fix any of the following:   user-scalable=no on <meta> tag disables zooming on mobile devices"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "count": 3,
+    "sample": [
+     ".bg-black\\/30 :: Fix any of the following:   Some page content is not contained by landmarks",
+     "h1 :: Fix any of the following:   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "lobby-phone": [
+   {
+    "id": "landmark-one-main",
+    "impact": "moderate",
+    "help": "Document should have one main landmark",
+    "count": 1,
+    "sample": [
+     "html :: Fix all of the following:   Document does not have a main landmark"
+    ]
+   },
+   {
+    "id": "meta-viewport",
+    "impact": "critical",
+    "help": "Zooming and scaling must not be disabled",
+    "count": 1,
+    "sample": [
+     "meta[name=\"viewport\"] :: Fix any of the following:   user-scalable=no on <meta> tag disables zooming on mobile devices"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "count": 4,
+    "sample": [
+     ".ltr :: Fix any of the following:   Some page content is not contained by landmarks",
+     ".rounded-\\[30px\\] :: Fix any of the following:   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "briefing-rules": [
+   {
+    "id": "landmark-one-main",
+    "impact": "moderate",
+    "help": "Document should have one main landmark",
+    "count": 1,
+    "sample": [
+     "html :: Fix all of the following:   Document does not have a main landmark"
+    ]
+   },
+   {
+    "id": "meta-viewport",
+    "impact": "critical",
+    "help": "Zooming and scaling must not be disabled",
+    "count": 1,
+    "sample": [
+     "meta[name=\"viewport\"] :: Fix any of the following:   user-scalable=no on <meta> tag disables zooming on mobile devices"
+    ]
+   },
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "help": "Page should contain a level-one heading",
+    "count": 1,
+    "sample": [
+     "html :: Fix all of the following:   Page must have a level-one heading"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "count": 5,
+    "sample": [
+     ".ltr :: Fix any of the following:   Some page content is not contained by landmarks",
+     ".p-5 :: Fix any of the following:   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "game-most-likely-vote": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "count": 1,
+    "sample": [
+     ".text-ink-muted.font-display.font-black :: Fix any of the following:   Element has insufficient color contrast of 2.22 (foreground color: #a3a3c2, background color: #6862a1, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "landmark-one-main",
+    "impact": "moderate",
+    "help": "Document should have one main landmark",
+    "count": 1,
+    "sample": [
+     "html :: Fix all of the following:   Document does not have a main landmark"
+    ]
+   },
+   {
+    "id": "meta-viewport",
+    "impact": "critical",
+    "help": "Zooming and scaling must not be disabled",
+    "count": 1,
+    "sample": [
+     "meta[name=\"viewport\"] :: Fix any of the following:   user-scalable=no on <meta> tag disables zooming on mobile devices"
+    ]
+   },
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "help": "Page should contain a level-one heading",
+    "count": 1,
+    "sample": [
+     "html :: Fix all of the following:   Page must have a level-one heading"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "count": 5,
+    "sample": [
+     ".ltr :: Fix any of the following:   Some page content is not contained by landmarks",
+     ".px-3.py-1.text-sm :: Fix any of the following:   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "results": [
+   {
+    "id": "landmark-one-main",
+    "impact": "moderate",
+    "help": "Document should have one main landmark",
+    "count": 1,
+    "sample": [
+     "html :: Fix all of the following:   Document does not have a main landmark"
+    ]
+   },
+   {
+    "id": "meta-viewport",
+    "impact": "critical",
+    "help": "Zooming and scaling must not be disabled",
+    "count": 1,
+    "sample": [
+     "meta[name=\"viewport\"] :: Fix any of the following:   user-scalable=no on <meta> tag disables zooming on mobile devices"
+    ]
+   },
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "help": "Page should contain a level-one heading",
+    "count": 1,
+    "sample": [
+     "html :: Fix all of the following:   Page must have a level-one heading"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "count": 4,
+    "sample": [
+     ".ltr :: Fix any of the following:   Some page content is not contained by landmarks",
+     ".text-sm :: Fix any of the following:   Some page content is not contained by landmarks"
+    ]
+   }
+  ]
+ },
+ "perf": {
+  "fast": {
+   "loadMs": 178,
+   "primaryButtonVisibleMs": 693,
+   "domContentLoaded": 175,
+   "fcp": 584,
+   "transferredKB": 912
+  },
+  "slow4G": {
+   "loadMs": 4797,
+   "primaryButtonVisibleMs": 5425,
+   "domContentLoaded": 4791,
+   "fcp": 5304,
+   "transferredKB": 882
+  },
+  "3G": {
+   "loadMs": 10220,
+   "primaryButtonVisibleMs": 10846,
+   "domContentLoaded": 10215,
+   "fcp": 10664,
+   "transferredKB": 882
+  }
+ },
+ "axeVersion": "4.10.2 (npm registry tarball, sha1 verified)",
+ "note": "Moto G4 emulation, CPU x4; Chromium only"
+}

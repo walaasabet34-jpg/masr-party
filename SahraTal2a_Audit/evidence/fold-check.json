@@ -1,0 +1,82 @@
+[
+ {
+  "game": "musical-chairs (grab)",
+  "size": "320x568",
+  "label": "iPhone SE 1st gen",
+  "chairs": 2,
+  "fullyVisible": 2,
+  "firstChair": {
+   "top": 308,
+   "bottom": 426
+  },
+  "hOverflow": 0
+ },
+ {
+  "game": "basra (my hand header)",
+  "size": "320x568",
+  "label": "iPhone SE 1st gen",
+  "handHeaderTop": 464,
+  "viewportH": 568,
+  "handVisibleWithoutScroll": false
+ },
+ {
+  "game": "musical-chairs (grab)",
+  "size": "360x640",
+  "label": "Android صغير شائع",
+  "chairs": 2,
+  "fullyVisible": 2,
+  "firstChair": {
+   "top": 247,
+   "bottom": 386
+  },
+  "hOverflow": 0
+ },
+ {
+  "game": "basra (my hand header)",
+  "size": "360x640",
+  "label": "Android صغير شائع",
+  "handHeaderTop": 436,
+  "viewportH": 640,
+  "handVisibleWithoutScroll": true
+ },
+ {
+  "game": "musical-chairs (grab)",
+  "size": "375x667",
+  "label": "iPhone SE 2/3, 8",
+  "chairs": 2,
+  "fullyVisible": 2,
+  "firstChair": {
+   "top": 261,
+   "bottom": 392
+  },
+  "hOverflow": 0
+ },
+ {
+  "game": "basra (my hand header)",
+  "size": "375x667",
+  "label": "iPhone SE 2/3, 8",
+  "handHeaderTop": 436,
+  "viewportH": 667,
+  "handVisibleWithoutScroll": true
+ },
+ {
+  "game": "musical-chairs (grab)",
+  "size": "393x851",
+  "label": "Pixel 5",
+  "chairs": 2,
+  "fullyVisible": 2,
+  "firstChair": {
+   "top": 267,
+   "bottom": 406
+  },
+  "hOverflow": 0
+ },
+ {
+  "game": "basra (my hand header)",
+  "size": "393x851",
+  "label": "Pixel 5",
+  "handHeaderTop": 436,
+  "viewportH": 851,
+  "handVisibleWithoutScroll": true
+ }
+]

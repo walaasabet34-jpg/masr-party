@@ -1,0 +1,172 @@
+[
+ {
+  "id": "tap-race",
+  "notes": [],
+  "next": "tap-race",
+  "briefLen": 219,
+  "playText": "🐫 HEVX الجولة 1 من 10 💬 استنى…",
+  "ended": "natural",
+  "ms": 14058,
+  "headline": "محدش داس. كله ياخد صفر!",
+  "points": {
+   "pd83707c394": 0,
+   "pb57c6ebefc": 0,
+   "p9c9423c6fa": 0,
+   "p45267cde99": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "stop-at-ten",
+  "notes": [],
+  "next": "stop-at-ten",
+  "briefLen": 243,
+  "playText": "🐫 HEVX الجولة 1 من 10 💬 ?.?? وقّف الهدف: ١٠٫٠٠ ثانية بالظبط",
+  "ended": "natural",
+  "ms": 24107,
+  "headline": "محدش وقّف الساعة!",
+  "points": {
+   "pd83707c394": 0,
+   "pb57c6ebefc": 0,
+   "p9c9423c6fa": 0,
+   "p45267cde99": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "snap",
+  "notes": [],
+  "next": "snap",
+  "briefLen": 216,
+  "playText": "🐫 HEVX الجولة 1 من 10 💬 0 اخبط بس لما الكارتين يبقوا زي بعض 🍵 🧋 خبطة!",
+  "ended": "natural",
+  "ms": 20690,
+  "headline": "محدش خبط صح!",
+  "points": {
+   "pd83707c394": 0,
+   "pb57c6ebefc": 0,
+   "p9c9423c6fa": 0,
+   "p45267cde99": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "finish-proverb",
+  "notes": [],
+  "next": "finish-proverb",
+  "briefLen": 216,
+  "playText": "🐫 HEVX الجولة 1 من 10 💬 1/5 كمّل المثل يا بخت من بات مغلوب … قال خسرانة خسرانة أحسن من اللي ما تعرفوش ولا باتش غالب يروح المال ويفضل القرد",
+  "ended": "natural",
+  "ms": 42017,
+  "headline": "محدش خلّص. كله ياخد صفر!",
+  "points": {
+   "pd83707c394": 0,
+   "pb57c6ebefc": 0,
+   "p9c9423c6fa": 0,
+   "p45267cde99": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "close-call",
+  "notes": [],
+  "next": "close-call",
+  "briefLen": 216,
+  "playText": "🐫 HEVX الجولة 1 من 10 💬 عادل إمام اتولد سنة كام؟ ابعت ←",
+  "ended": "natural",
+  "ms": 32081,
+  "headline": "الإجابة 1,940! محدش خمّن. كله ياخد صفر.",
+  "points": {
+   "pd83707c394": 0,
+   "pb57c6ebefc": 0,
+   "p9c9423c6fa": 0,
+   "p45267cde99": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "most-likely-to",
+  "notes": [],
+  "next": "most-likely-to",
+  "briefLen": 201,
+  "playText": "🐫 HEVX الجولة 1 من 10 💬 أكتر واحد ممكن… يقضي اليوم كله على الكنبة 🐙 مضيف 🐙 بوت 🐫 سارة 🐸 كريم 🐙 🐙 🐫 🐸 0/4 صوّتوا ⏳ مستنيين الباقي يخلّصوا… الجولة بتقفل بعد 21 ث",
+  "ended": "natural",
+  "ms": 27099,
+  "headline": "محدش صوّت. حاجة تشك!",
+  "points": {
+   "pd83707c394": 1,
+   "pb57c6ebefc": 1,
+   "p9c9423c6fa": 1,
+   "p45267cde99": 1
+  },
+  "errs": []
+ },
+ {
+  "id": "quip-clash",
+  "notes": [],
+  "next": "quip-clash",
+  "briefLen": 250,
+  "playText": "🐫 HEVX الجولة 1 من 10 💬 اسم مهرجان شعبي جديد ابعت ←",
+  "ended": "skipped",
+  "ms": 56203,
+  "headline": "الجولة اتلغت. مفيش تغيير في النقط.",
+  "points": {
+   "pd83707c394": 0,
+   "pb57c6ebefc": 0,
+   "p9c9423c6fa": 0,
+   "p45267cde99": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "broken-telephone",
+  "notes": [],
+  "next": "broken-telephone",
+  "briefLen": 319,
+  "playText": "🐫 HEVX الجولة 1 من 10 💬 كل واحد يكتب جملة اكتب جملة مضحكة تنفع تترسم عشوائي 🎲 ابعت ←",
+  "ended": "skipped",
+  "ms": 56479,
+  "headline": "الجولة اتلغت. مفيش تغيير في النقط.",
+  "points": {
+   "pd83707c394": 0,
+   "pb57c6ebefc": 0,
+   "p9c9423c6fa": 0,
+   "p45267cde99": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "hot-potato",
+  "notes": [],
+  "next": "hot-potato",
+  "briefLen": 250,
+  "playText": "🐫 HEVX الجولة 1 من 10 💬 💣 القنبلة معاك! دوس على حد تعدّيهاله 🐙 مضيف 🐙 بوت 🐸 كريم",
+  "ended": "natural",
+  "ms": 11706,
+  "headline": "💥 بوووم! القنبلة فرقعت مع سارة",
+  "points": {
+   "pd83707c394": 1,
+   "pb57c6ebefc": 1,
+   "p9c9423c6fa": -1,
+   "p45267cde99": 1
+  },
+  "errs": []
+ },
+ {
+  "id": "number-rush",
+  "notes": [],
+  "next": "number-rush",
+  "briefLen": 214,
+  "playText": "🐫 HEVX الجولة 1 من 10 💬 1/12 دوس على 1 12 10 1 8 4 9 6 3 11 2 5 7",
+  "ended": "natural",
+  "ms": 37047,
+  "headline": "محدش خلّص. كله ياخد صفر!",
+  "points": {
+   "pd83707c394": 0,
+   "pb57c6ebefc": 0,
+   "p9c9423c6fa": 0,
+   "p45267cde99": 0
+  },
+  "errs": []
+ }
+]

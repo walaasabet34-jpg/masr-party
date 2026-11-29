@@ -1,0 +1,4 @@
+[
+ {"note":"LOCAL ONLY (localhost), never the live site","rooms":1,"playersPerRoom":20,"conns":20,"inboundMsgsPerSec":167,"outboundMsgsPerSec":3272,"outboundMBps":13.97,"snapshotBytes":4209,"serverCpuPct":13,"pingP50":1,"pingP95":1,"pingMax":1},
+ {"note":"LOCAL ONLY","rooms":15,"playersPerRoom":8,"conns":120,"inboundMsgsPerSec":1000,"outboundMsgsPerSec":7853,"outboundMBps":16.83,"snapshotBytes":2104,"serverCpuPct":18,"pingP50":1,"pingP95":1,"pingMax":1}
+]
