@@ -230,12 +230,20 @@ async function sendChat(p) {
   }
 }
 
+let resumeRetry;
 async function resume() {
   const s = state.session;
   if (!s) return set({ resuming: false });
   try {
     const r = s.role === 'display' ? await request('room:attachDisplay', { code: s.code, displayToken: s.displayToken, ...analyticsIds() }) : await request('room:join', { code: s.code, playerId: s.playerId, token: s.token, ...analyticsIds() });
     if (r?.ok) flushChat();
+    // R-23: being rate limited is temporary. Keep the saved seat and try again shortly; wiping the
+    // session here would throw a whole party out after a server restart.
+    if (r?.error === 'rate_limited') {
+      clearTimeout(resumeRetry);
+      resumeRetry = setTimeout(() => ws?.readyState === 1 && resume(), 3000 + Math.random() * 3000);
+      return;
+    }
     if (!r?.ok) {
       saveSession(null);
       set({ snap: null, resuming: false, error: r?.error === 'room_not_found' ? 'party_gone' : r?.error });

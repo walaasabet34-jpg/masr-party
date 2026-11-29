@@ -1,7 +1,7 @@
 // A party room: the server owns state, randomness, timers and scoring.
 import { randomBytes } from 'node:crypto';
 import { GAMES, getGame, META } from './games/index.js';
-import { rng, shuffle, cleanText } from './lib/util.js';
+import { rng, shuffle, cleanText, normalize, toArabicDigits } from './lib/util.js';
 import { MISSIONS } from './content/missions.js';
 import { Chat } from './chat.js';
 import { createBoat, boatTick, boatAct, boatView, boatAwards, BOAT_MAX } from './egyptian.js';
@@ -117,9 +117,25 @@ export class Room {
 
   applyLook(p, info) {
     const name = cleanText(info.name, 16);
-    if (name) p.name = name;
+    if (name) p.name = this.uniqueName(name, p.id);
+    else if (p.name === 'لاعب') p.name = this.uniqueName(p.name, p.id);
     if (COLORS.includes(info.color)) p.color = info.color;
     if (typeof info.sticker === 'string' && [...info.sticker].length <= 3) p.sticker = info.sticker;
+  }
+
+  // QA-10: two players never share a name in one room. Names are compared after Arabic folding
+  // (أ/ا، ة/ه، تشكيل); names that fold to nothing (emoji, other scripts) are compared as typed.
+  // A clash gets a number: «أحمد ٢»، «أحمد ٣»… The name saved on the phone is untouched.
+  uniqueName(name, selfId) {
+    const key = (s) => normalize(s) || String(s).trim().toLowerCase();
+    const taken = new Set(this.players.filter((x) => x.id !== selfId).map((x) => key(x.name)));
+    if (!taken.has(key(name))) return name;
+    for (let n = 2; n < 100; n++) {
+      const suffix = ` ${toArabicDigits(n)}`;
+      const candidate = name.slice(0, 16 - suffix.length).trim() + suffix;
+      if (!taken.has(key(candidate))) return candidate;
+    }
+    return name;
   }
 
   setConnected(id, on) {

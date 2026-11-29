@@ -177,10 +177,10 @@ export function JoinCode({ onBack, onFound, onHost, initial = '' }) {
       if (!r.ok) throw new Error(r.error);
       sfx.win();
       onFound(r);
-    } catch {
+    } catch (e) {
       sfx.buzz();
       haptic.heavy();
-      setErr(T.partyGone);
+      setErr(e?.message === 'rate_limited' ? T.errors.rate_limited : T.partyGone);
       setBusy(false);
     }
   };

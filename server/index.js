@@ -10,6 +10,7 @@ import { Room, META } from './room.js';
 import { posthogLogger, shutdownPosthogLogs } from './posthog-logs.js';
 import * as analytics from './analytics.js';
 import { createRoomGuard } from './lib/guard.js';
+import { createLimiter, clientKey, forwardedHops } from './lib/ratelimit.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'client', 'dist');
 const PORT = Number(process.env.PORT) || 8787;
@@ -63,7 +64,40 @@ const server = http.createServer(async (req, res) => {
 });
 
 // ------------------------------------------------------------------ sockets
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 512 * 1024 });
+// R-23 (Origin check, approved new decision): a browser always sends Origin; only pages served by this
+// same host (or ALLOWED_ORIGINS) may open the socket. Non-browser clients (tests, tools) send no Origin.
+const ALLOWED_ORIGINS = new Set(String(process.env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean));
+function originAllowed(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  try {
+    return new URL(origin).host === req.headers.host;
+  } catch {
+    return false;
+  }
+}
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 512 * 1024, verifyClient: ({ req }) => originAllowed(req) });
+
+// R-23: limits on looking rooms up (peek / join by code / attach display) and on creating rooms.
+// Failed lookups cost 3, successful ones 0.2; a reconnect with its seat token is never charged, so a
+// whole party behind one home Wi-Fi or carrier NAT can always get back in. RATE_LIMIT=off disables.
+const LIMITS_ON = process.env.RATE_LIMIT !== 'off';
+const RATE_LIMITED = { ok: false, error: 'rate_limited' };
+const ipLookups = createLimiter({ capacity: 30, refillPerMin: 30 });
+const connLookups = createLimiter({ capacity: 10, refillPerMin: 10 });
+const ipCreates = createLimiter({ capacity: 10, refillPerMin: 10 });
+const canLookup = (c) => !LIMITS_ON || (ipLookups.peek(c.ip, 3) && connLookups.peek(c, 1));
+function chargeLookup(c, found) {
+  if (!LIMITS_ON) return;
+  if (found) ipLookups.take(c.ip, 0.2);
+  else {
+    ipLookups.take(c.ip, 3);
+    connLookups.take(c, 1);
+  }
+}
+const canCreate = (c) => !LIMITS_ON || ipCreates.take(c.ip, 1);
+setInterval(() => [ipLookups, connLookups, ipCreates].forEach((l) => l.sweep()), 10 * 60 * 1000).unref();
 
 function send(c, obj) {
   if (c.ws.readyState === 1) c.ws.send(JSON.stringify(obj));
@@ -117,11 +151,15 @@ function bind(c, room, role, playerId = null) {
 
 const handlers = {
   'room:peek'(c, { code } = {}) {
+    if (!canLookup(c)) return RATE_LIMITED;
     const r = rooms.get(String(code ?? '').toUpperCase());
+    chargeLookup(c, !!r);
     if (!r) return { ok: false, error: 'room_not_found' };
-    return { ok: true, code: r.code, format: r.settings.format, phase: r.phase, players: r.players.map((p) => ({ name: p.name, color: p.color, sticker: p.sticker })), locked: r.settings.locked };
+    // R-23: no names before joining; colours and stickers don't identify anyone
+    return { ok: true, code: r.code, format: r.settings.format, phase: r.phase, count: r.players.length, players: r.players.map((p) => ({ color: p.color, sticker: p.sticker })), locked: r.settings.locked };
   },
   'room:create'(c, info = {}) {
+    if (!canCreate(c)) return RATE_LIMITED;
     const code = newCode();
     const room = new Room(code, info);
     rooms.set(code, room);
@@ -132,6 +170,7 @@ const handlers = {
     return { ok: true, code, playerId: player.id, token: player.token };
   },
   'room:createDisplay'(c, info = {}) {
+    if (!canCreate(c)) return RATE_LIMITED;
     const code = newCode();
     const room = new Room(code, info);
     room.displayToken = randomBytes(16).toString('hex');
@@ -142,14 +181,24 @@ const handlers = {
     return { ok: true, code, displayToken: room.displayToken };
   },
   'room:attachDisplay'(c, { code, displayToken } = {}) {
+    if (!canLookup(c)) return RATE_LIMITED;
     const room = rooms.get(String(code ?? '').toUpperCase());
+    const ok = !!room && !!displayToken && room.displayToken === displayToken;
+    chargeLookup(c, ok);
     if (!room) return { ok: false, error: 'room_not_found' };
-    if (!displayToken || room.displayToken !== displayToken) return { ok: false, error: 'not_display' };
+    if (!ok) return { ok: false, error: 'not_display' };
     bind(c, room, 'display');
     return { ok: true, code: room.code };
   },
   'room:join'(c, info = {}) {
     const room = rooms.get(String(info.code ?? '').toUpperCase());
+    // a real reconnect (an existing seat with its own token) is never limited; anything else is a lookup
+    const seat = room && typeof info.playerId === 'string' ? room.player(info.playerId) : null;
+    const resuming = !!seat && typeof info.token === 'string' && seat.token === info.token;
+    if (!resuming) {
+      if (!canLookup(c)) return RATE_LIMITED;
+      chargeLookup(c, !!room && !room.closed);
+    }
     if (!room) return { ok: false, error: 'room_not_found' };
     if (room.closed) return { ok: false, error: 'room_not_found' };
     const seats = room.players.length;
@@ -251,8 +300,14 @@ const handlers = {
 };
 const who = (c) => (c.role === 'display' ? 'display' : c.playerId);
 
-wss.on('connection', (ws) => {
-  const c = { ws, room: null, role: null, playerId: null, budget: 80, lastRefill: Date.now() };
+let hopsLogged = false;
+wss.on('connection', (ws, req) => {
+  const c = { ws, room: null, role: null, playerId: null, budget: 80, lastRefill: Date.now(), ip: clientKey(req), limitedAckAt: 0 };
+  // one-time check of the proxy chain on the platform (a count only, never an address)
+  if (!hopsLogged) {
+    hopsLogged = true;
+    console.log('x-forwarded-for hops on first connection:', forwardedHops(req));
+  }
   conns.add(c);
   ws.on('message', (raw) => {
     const str = raw.toString();
@@ -261,7 +316,19 @@ wss.on('connection', (ws) => {
     const now = Date.now();
     c.budget = Math.min(80, c.budget + ((now - c.lastRefill) / 1000) * 40);
     c.lastRefill = now;
-    if (c.budget < 1) return;
+    if (c.budget < 1) {
+      // R-15c: a request that is dropped still gets an answer, so the phone doesn't wait 12 s for nothing
+      if (now - c.limitedAckAt > 500 && str.includes('"id"')) {
+        try {
+          const id = JSON.parse(str)?.id;
+          if (typeof id === 'number') {
+            c.limitedAckAt = now;
+            send(c, { ack: id, a: [RATE_LIMITED] });
+          }
+        } catch {}
+      }
+      return;
+    }
     c.budget -= 1;
     let msg;
     try {
