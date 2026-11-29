@@ -9,6 +9,7 @@ import { WebSocketServer } from 'ws';
 import { Room, META } from './room.js';
 import { posthogLogger, shutdownPosthogLogs } from './posthog-logs.js';
 import * as analytics from './analytics.js';
+import { createRoomGuard } from './lib/guard.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'client', 'dist');
 const PORT = Number(process.env.PORT) || 8787;
@@ -83,6 +84,17 @@ function closeRoom(room, reason) {
   }
   rooms.delete(room.code);
 }
+
+// ST-01: one failing room must not crash the process (every room lives in this process's memory)
+const guard = createRoomGuard({
+  log(label, room, e, n) {
+    console.error(`room ${label} error`, room?.code, `(${n} in a row)`, e);
+    posthogLogger.emit({ severityText: 'ERROR', body: 'room step failed', attributes: { step: label, consecutive: n, error_type: e instanceof Error ? e.name : 'unknown_error' } });
+  },
+  onGiveUp(room) {
+    if (rooms.get(room.code) === room) closeRoom(room, 'server_error');
+  },
+});
 
 function wireChat(room) {
   if (room.onChat) return;
@@ -233,8 +245,8 @@ const handlers = {
     room.leave(c.playerId);
     c.room = null;
     if (leaving) analytics.playerExited(room, leaving, 'left');
-    if (room.closed) closeRoom(room, room.closed);
-    else push(room);
+    if (room.closed) guard(room, 'close', () => closeRoom(room, room.closed));
+    else guard(room, 'push', () => push(room));
   },
 };
 const who = (c) => (c.role === 'display' ? 'display' : c.playerId);
@@ -273,14 +285,17 @@ wss.on('connection', (ws) => {
       c.needsHistory = false;
       send(c, { t: 'chat:history', a: [c.room.chat.since(0)] });
     }
-    for (const r of new Set([before, c.room])) if (r && rooms.has(r.code)) analytics.observe(r, msg.t);
-    for (const r of new Set([before, c.room])) if (r && rooms.has(r.code) && r.version !== r.sentVersion) push(r);
+    for (const r of new Set([before, c.room])) if (r && rooms.has(r.code)) guard(r, 'observe', () => analytics.observe(r, msg.t));
+    for (const r of new Set([before, c.room])) if (r && rooms.has(r.code) && r.version !== r.sentVersion) guard(r, 'push', () => push(r));
   });
   ws.on('close', () => {
     conns.delete(c);
     if (c.room && c.role === 'player') {
-      c.room.setConnected(c.playerId, false);
-      push(c.room);
+      const room = c.room;
+      guard(room, 'disconnect', () => {
+        room.setConnected(c.playerId, false);
+        push(room);
+      });
     }
   });
 });
@@ -288,23 +303,20 @@ wss.on('connection', (ws) => {
 // ------------------------------------------------------------------ clock
 setInterval(() => {
   const now = Date.now();
-  for (const room of rooms.values()) {
+  for (const room of [...rooms.values()]) {
     if (room.closed) {
-      closeRoom(room, room.closed);
-      continue;
-    }
-    if (now - room.lastActive > ROOM_IDLE_MS && ![...conns].some((c) => c.room === room)) {
-      analytics.roomClosed(room, 'idle');
+      guard(room, 'close', () => closeRoom(room, room.closed));
       rooms.delete(room.code);
       continue;
     }
-    try {
-      room.tick(now);
-    } catch (e) {
-      console.error('tick error', room.code, e);
+    if (now - room.lastActive > ROOM_IDLE_MS && ![...conns].some((c) => c.room === room)) {
+      guard(room, 'idle', () => analytics.roomClosed(room, 'idle'));
+      rooms.delete(room.code);
+      continue;
     }
-    analytics.observe(room, 'tick', now);
-    if (room.version !== room.sentVersion) push(room);
+    guard(room, 'tick', () => room.tick(now));
+    guard(room, 'observe', () => analytics.observe(room, 'tick', now));
+    if (room.version !== room.sentVersion) guard(room, 'push', () => push(room));
   }
 }, 100);
 
@@ -316,6 +328,19 @@ setInterval(() => {
 server.listen(PORT, () => {
   console.log(`طلقة شغّالة على http://localhost:${PORT}`);
   posthogLogger.emit({ severityText: 'INFO', body: 'party server started', attributes: { port: PORT } });
+});
+
+// ST-01: last-resort logging. Room-level errors are already isolated by guard() above; a rejection is
+// logged and the process keeps serving. An uncaught exception means state we can't trust: log it and exit
+// so the platform restarts a clean process.
+process.on('unhandledRejection', (e) => {
+  console.error('unhandled rejection', e);
+  posthogLogger.emit({ severityText: 'ERROR', body: 'unhandled rejection', attributes: { error_type: e instanceof Error ? e.name : 'unknown_error' } });
+});
+process.on('uncaughtException', (e) => {
+  console.error('uncaught exception', e);
+  posthogLogger.emit({ severityText: 'FATAL', body: 'uncaught exception', attributes: { error_type: e instanceof Error ? e.name : 'unknown_error' } });
+  Promise.race([Promise.all([shutdownPosthogLogs(), analytics.shutdownAnalytics()]), new Promise((r) => setTimeout(r, 2000))]).finally(() => process.exit(1));
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

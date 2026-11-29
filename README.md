@@ -24,11 +24,11 @@ npm start
 
 افتح `http://localhost:8787`. الموبايلات على نفس الشبكة تدخل بعنوان الجهاز أو QR. للعب من أماكن مختلفة استخدم النسخة المنشورة: https://masr-party.onrender.com/
 
-للتطوير: `npm run dev`. للاختبارات: `npm test`.
+للتطوير: `npm run dev`. للاختبارات: `npm test` (أو `npm run test:ci` لتشغيل الملفات واحد ورا التاني زي الـCI).
 
 ## النشر
 
-الخدمة الحالية على Render تتبع فرع main. ملف render.yaml موجود في جذر الريبو:
+الخدمة الحالية على Render (خطة Free، منطقة Oregon) بتنشر من فرع main **يدويًا** (‏`autoDeployTrigger: off`)، وفي نافذة النشر الآمنة بس. السياسة والخطوات والرجوع في docs/DEPLOY.md. ملف render.yaml موجود في جذر الريبو:
 
 - البناء: `npm ci --include=dev && npm run build`
 - التشغيل: `npm start`

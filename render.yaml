@@ -8,7 +8,8 @@ services:
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
-    autoDeploy: true
+    # Deploys are manual and only inside the deploy window (docs/DEPLOY.md): a deploy wipes every live room.
+    autoDeployTrigger: "off"
     envVars:
       - key: NODE_VERSION
         value: "22"
