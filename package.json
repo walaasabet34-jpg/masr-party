@@ -7,7 +7,8 @@
     "dev": "concurrently -k \"node --watch server/index.js\" \"vite\"",
     "build": "vite build",
     "start": "node server/index.js",
-    "test": "node --test server/test/*.test.js"
+    "test": "node --test server/test/*.test.js",
+    "test:ci": "node --test --test-concurrency=1 server/test/*.test.js"
   },
   "engines": {
     "node": ">=20"
@@ -32,6 +33,6 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "tailwindcss": "4.1.11",
-    "vite": "^5.4.11"
+    "vite": "6.4.6"
   }
 }

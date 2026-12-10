@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { api, useStore } from '../net.js';
 import { capture } from '../posthog.js';
 import { T } from '../copy.js';
-import { Avatar, Blobs, Btn, Chip, CodeTiles, Countdown, HEX, HoldButton, Logo, Menu, NameTag, Qr, Toggle, TopBar, darkText, playerMap, useGameMeta, useMetas, useNow, useIsBig } from '../ui/kit.jsx';
+import { Avatar, Blobs, Btn, Chip, CodeTiles, Countdown, HEX, StartButton, Logo, Menu, NameTag, Qr, Toggle, TopBar, darkText, playerMap, useGameMeta, useMetas, useNow, useIsBig } from '../ui/kit.jsx';
 import { ResultTable, Reveal, Gallery } from './Results.jsx';
 import { GAME_UI } from '../games/index.js';
 import { BoatBig, BoatPhone } from './Boat.jsx';
@@ -432,7 +432,7 @@ function LobbyBig({ snap }) {
         )}
         <div className="mt-auto">
           <MissionsLine snap={snap} />
-          {ok ? <HoldButton label={`${T.startNight} 🚀`} onDone={api.start} color={snap.settings.format === 'boat' ? 'cyan' : T.modes[snap.settings.mode].color} className="w-full" /> : <Btn color="dark" size="lg" className="w-full" disabled>{snap.settings.format === 'boat' ? 'محتاجين ٢ أو ٤ لاعيبة متصلين' : `${T.needPlayers} ٢`}</Btn>}
+          {ok ? <StartButton label={`${T.startNight} 🚀`} onStart={api.start} ok={ok} color={snap.settings.format === 'boat' ? 'cyan' : T.modes[snap.settings.mode].color} className="w-full" /> : <Btn color="dark" size="lg" className="w-full" disabled>{snap.settings.format === 'boat' ? 'محتاجين ٢ أو ٤ لاعيبة متصلين' : `${T.needPlayers} ٢`}</Btn>}
           {ok && <div className="mt-2 text-center text-xs text-ink-muted">{T.holdToStart}</div>}
         </div>
       </div>
@@ -496,7 +496,7 @@ function LobbyPhone({ snap }) {
           </div>
           <div className="dock-bottom mt-auto pt-5">
             <MissionsLine snap={snap} />
-            {ok ? <HoldButton label={`${T.startNight} 🚀`} onDone={api.start} color={snap.settings.format === 'boat' ? 'cyan' : T.modes[snap.settings.mode].color} className="w-full" /> : <Btn color="dark" size="lg" className="w-full" disabled>{snap.settings.format === 'boat' ? 'محتاجين ٢ أو ٤ لاعيبة متصلين' : `${T.needPlayers} ٢`}</Btn>}
+            {ok ? <StartButton label={`${T.startNight} 🚀`} onStart={api.start} ok={ok} color={snap.settings.format === 'boat' ? 'cyan' : T.modes[snap.settings.mode].color} className="w-full" /> : <Btn color="dark" size="lg" className="w-full" disabled>{snap.settings.format === 'boat' ? 'محتاجين ٢ أو ٤ لاعيبة متصلين' : `${T.needPlayers} ٢`}</Btn>}
             {ok && <div className="mt-2 text-center text-xs text-ink-muted">{T.holdToStart}</div>}
           </div>
         </>
@@ -568,6 +568,18 @@ function ReadyList({ snap, big }) {
 
 function PausedBanner({ snap }) {
   const away = snap.phase === 'briefing' ? snap.players.filter((p) => !p.connected && !p.excluded) : [];
+  // R-04: the server no longer re-sends the room every second just to move this counter
+  const t = useNow(away.length ? 1000 : 60000);
+  const awaySec = (p) => Math.max(0, Math.round((p.awaySince ? t - p.awaySince : p.awayFor) / 1000));
+  // R-02: after benching offline players, fewer than 2 may be left; say why nothing starts
+  const live = snap.players.filter((p) => p.connected && !p.excluded).length;
+  if (!away.length && snap.phase === 'briefing' && live < 2)
+    return (
+      <div className="mx-4 mb-3 rounded-3xl border-4 border-black bg-orange p-3 text-black shadow-hard">
+        <div className="font-display font-black text-lg">⏸️ {T.waitingBackTitle}</div>
+        <div className="text-sm">{T.waitingBackSub}</div>
+      </div>
+    );
   if (!away.length) return null;
   return (
     <div className="mx-4 mb-3 rounded-3xl border-4 border-black bg-orange p-3 text-black shadow-hard">
@@ -578,7 +590,7 @@ function PausedBanner({ snap }) {
           <div key={p.id} className="flex items-center gap-2 rounded-2xl bg-black/15 px-2 py-1">
             <Avatar p={p} size={26} />
             <span className="font-display font-black text-sm">{p.name}</span>
-            <span className="text-xs">{T.awayFor(Math.round(p.awayFor / 1000))}</span>
+            <span className="text-xs">{T.awayFor(awaySec(p))}</span>
             {isControl(snap) && (
               <button type="button" onClick={() => api.exclude(p.id)} className="rounded-full bg-black px-2 py-0.5 text-xs font-black text-white">
                 {T.playWithout(p.name)}

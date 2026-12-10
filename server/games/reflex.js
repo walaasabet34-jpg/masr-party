@@ -6,6 +6,28 @@ const ms = (n) => `${n} ملّي ثانية`;
 const sec = (n, d = 1) => `${(n / 1000).toFixed(d)} ث`;
 const capMs = (v, max) => (v === -1 ? -1 : typeof v !== 'number' || !Number.isFinite(v) || v < 0 ? max : Math.min(Math.round(v), max));
 
+// R-15: network-aware timing. ctx.net is the server's own round-trip estimate for the player's socket
+// ({ rtt, rttVar, pushMs }, null if unknown). TIMING_BOUNDS=off restores the old behaviour.
+export const TIMING_BOUNDS = process.env.TIMING_BOUNDS !== 'off';
+export const FRENZY_MAX_RATE = 25; // taps/s, above any multi-finger human
+
+// Reaction games: the phone measures the reaction from the moment it showed the signal (fair to slow
+// networks), capped above by the server's elapsed time, and now also below: it can't be shorter than
+// the time since the signal fired minus the network allowance. -1 ("pressed before the signal") stays.
+export function timedReaction(payload, sinceSignal, sinceScheduled, net) {
+  const v = capMs(payload, sinceScheduled);
+  if (v === -1 || !TIMING_BOUNDS) return v;
+  const margin = net ? net.rtt + 2 * net.rttVar + (net.pushMs ?? 0) + 50 : 700;
+  const lower = Math.min(sinceScheduled, Math.max(100, sinceSignal - margin));
+  return Math.max(v, Math.round(lower));
+}
+// Games timed by arrival: take the player's own network time back out (never below 0). withPush: the
+// signal reached the phone in a room update (dont-let-go), not from the synced clock (stop-at-ten).
+export function minusNetwork(elapsed, net, withPush = false) {
+  if (!TIMING_BOUNDS || !net) return elapsed;
+  return Math.max(0, Math.round(elapsed - net.rtt - (withPush ? (net.pushMs ?? 0) / 2 : 0)));
+}
+
 // ---------------------------------------------------------------- Tap Race
 export const tapRace = {
   id: 'tap-race',
@@ -27,12 +49,12 @@ export const tapRace = {
   },
   onTick(s, ctx) {
     if (s.goAt === null) return { ...s, goAt: ctx.now + s.delayMs };
-    if (!s.goFired && ctx.now >= s.goAt) return { ...s, goFired: true };
+    if (!s.goFired && ctx.now >= s.goAt) return { ...s, goFired: true, firedAt: ctx.now };
     return s;
   },
   onInput(s, pid, inp, ctx) {
     if (inp.type !== 'tap' || pid in s.taps) return s;
-    const v = s.goAt === null || ctx.now < s.goAt ? -1 : capMs(inp.payload, ctx.now - s.goAt);
+    const v = s.goAt === null || ctx.now < s.goAt ? -1 : timedReaction(inp.payload, ctx.now - (s.firedAt ?? s.goAt), ctx.now - s.goAt, ctx.net);
     return { ...s, taps: { ...s.taps, [pid]: v } };
   },
   isComplete: (s, ctx) => ctx.players.every((p) => p.id in s.taps),
@@ -80,7 +102,12 @@ export const tapFrenzy = {
   onInput(s, pid, inp, ctx) {
     if (inp.type !== 'tap' || s.startAt === null || ctx.now < s.startAt || ctx.now > s.startAt + FRENZY + 250) return s;
     const add = Math.max(1, Math.min(8, Number(inp.payload?.n) || 1)); // batched taps from the phone
-    return { ...s, counts: { ...s.counts, [pid]: (s.counts[pid] ?? 0) + add }, lastAt: { ...s.lastAt, [pid]: ctx.now - s.startAt } };
+    const had = s.counts[pid] ?? 0;
+    // R-15: never more than FRENZY_MAX_RATE taps per second so far (+ one batch of slack)
+    const allowed = TIMING_BOUNDS ? Math.ceil((Math.max(0, ctx.now - s.startAt) / 1000) * FRENZY_MAX_RATE) + 8 : Infinity;
+    const next = Math.min(had + add, allowed);
+    if (next <= had) return s;
+    return { ...s, counts: { ...s.counts, [pid]: next }, lastAt: { ...s.lastAt, [pid]: ctx.now - s.startAt } };
   },
   isComplete: (s, ctx) => s.startAt !== null && ctx.now >= s.startAt + FRENZY + 300,
   resolve(s, ctx) {
@@ -127,7 +154,7 @@ export const dontLetGo = {
       }
       return s;
     }
-    if (s.stage === 'hold' && ctx.now >= s.goAt) return { ...s, stage: 'go' };
+    if (s.stage === 'hold' && ctx.now >= s.goAt) return { ...s, stage: 'go', firedAt: ctx.now };
     return s;
   },
   onInput(s, pid, inp, ctx) {
@@ -139,7 +166,14 @@ export const dontLetGo = {
     if (inp.type !== 'release' || !s.holding[pid] || s.out[pid] || pid in s.releaseMs) return s;
     const holding = { ...s.holding, [pid]: false };
     if (s.stage === 'hold') return { ...s, holding, out: { ...s.out, [pid]: 'early' } };
-    return { ...s, holding, releaseMs: { ...s.releaseMs, [pid]: ctx.now - s.goAt } };
+    // R-15: a release that reached us sooner after «سيب!» than half a round trip was made before the
+    // phone could show it: that's an early release, not a lightning-fast one
+    const since = ctx.now - (s.firedAt ?? s.goAt);
+    // pessimistic: the lowest recent round trip minus jitter, so a slow or delayed echo never makes an
+    // honest release look early
+    const fastest = ctx.net ? Math.max(0, (ctx.net.rttMin ?? ctx.net.rtt) - 2 * ctx.net.rttVar) : 0;
+    if (TIMING_BOUNDS && ctx.net && since < fastest / 2) return { ...s, holding, out: { ...s.out, [pid]: 'early' } };
+    return { ...s, holding, releaseMs: { ...s.releaseMs, [pid]: minusNetwork(since, ctx.net, true) } };
   },
   isComplete(s, ctx) {
     if (s.stage === 'gather') return false;
@@ -200,7 +234,8 @@ export const stopAtTen = {
   onTick: (s, ctx) => (s.startAt === null ? { ...s, startAt: ctx.now } : s),
   onInput(s, pid, inp, ctx) {
     if (inp.type !== 'stop' || s.startAt === null || pid in s.stops) return s;
-    return { ...s, stops: { ...s.stops, [pid]: ctx.now - s.startAt } };
+    // R-15: the server sees the stop one round trip after the player pressed it; take that back out
+    return { ...s, stops: { ...s.stops, [pid]: minusNetwork(ctx.now - s.startAt, ctx.net) } };
   },
   isComplete: (s, ctx) => ctx.players.every((p) => p.id in s.stops),
   resolve(s, ctx) {
@@ -242,13 +277,13 @@ export const quickDraw = {
   },
   onTick(s, ctx) {
     if (s.drawAt === null) return { ...s, drawAt: ctx.now + 3000 + Math.floor(ctx.rng() * 4000) };
-    if (!s.drawn && ctx.now >= s.drawAt) return { ...s, drawn: true };
+    if (!s.drawn && ctx.now >= s.drawAt) return { ...s, drawn: true, firedAt: ctx.now };
     return s;
   },
   onInput(s, pid, inp, ctx) {
     const isDuelist = s.duelists.includes(pid);
     if (isDuelist && inp.type === 'shoot' && !(pid in s.shots)) {
-      const v = !s.drawn || ctx.now < s.drawAt ? -1 : capMs(inp.payload, ctx.now - s.drawAt);
+      const v = !s.drawn || ctx.now < s.drawAt ? -1 : timedReaction(inp.payload, ctx.now - (s.firedAt ?? s.drawAt), ctx.now - s.drawAt, ctx.net);
       return { ...s, shots: { ...s.shots, [pid]: v } };
     }
     if (!isDuelist && inp.type === 'bet' && !s.drawn && s.duelists.includes(String(inp.payload))) {

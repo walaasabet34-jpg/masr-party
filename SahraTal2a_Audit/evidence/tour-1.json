@@ -1,0 +1,172 @@
+[
+ {
+  "id": "tap-frenzy",
+  "notes": [],
+  "next": "tap-frenzy",
+  "briefLen": 207,
+  "playText": "🐲 KCCH الجولة 1 من 10 💬 0 افرم!",
+  "ended": "natural",
+  "ms": 11963,
+  "headline": "محدش داس خالص!",
+  "points": {
+   "pdd26fdadd0": 0,
+   "p080cfdaed2": 0,
+   "p862e49cda2": 0,
+   "pd466648c84": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "quick-draw",
+  "notes": [],
+  "next": "quick-draw",
+  "briefLen": 267,
+  "playText": "🐲 KCCH الجولة 1 من 10 💬 مين هيكسب المبارزة؟ الرهان قفل 🔒 اسحب!",
+  "ended": "natural",
+  "ms": 17090,
+  "headline": "الاتنين باظوا المبارزة!",
+  "points": {
+   "pdd26fdadd0": -1,
+   "p080cfdaed2": -1,
+   "p862e49cda2": 0,
+   "pd466648c84": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "colour-clash",
+  "notes": [],
+  "next": "colour-clash",
+  "briefLen": 226,
+  "playText": "🐲 KCCH الجولة 1 من 10 💬 1/5 دوس على لون «الحبر» بنفسجي أصفر أزرق بنفسجي أحمر",
+  "ended": "natural",
+  "ms": 31996,
+  "headline": "محدش خلّص. كله ياخد صفر!",
+  "points": {
+   "pdd26fdadd0": 0,
+   "p080cfdaed2": 0,
+   "p862e49cda2": 0,
+   "pd466648c84": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "count-it",
+  "notes": [],
+  "next": "count-it",
+  "briefLen": 238,
+  "playText": "🐲 KCCH الجولة 1 من 10 💬 عِد كام 🍰 🍰 🍰 🍇 🍰 🍇 🎈 🍇 🍰 🍰 🐟 🍰 🍇 🐟 🍰 🍰 🍰 🍰 🍰 🍰 🍇 🍰 🍰 🎈 🐟 🍰 🍰 🐟 🐟 🍰 🍰 🍰 🍇 🐟 🍰 🍰 🍇 🍰 🐟 🍰 🍰 🎈 🍇 🎈 🍇 🍇 🍰",
+  "ended": "natural",
+  "ms": 23356,
+  "headline": "كانوا 25 🍰.",
+  "points": {
+   "pdd26fdadd0": 0,
+   "p080cfdaed2": 0,
+   "p862e49cda2": 0,
+   "pd466648c84": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "true-or-false",
+  "notes": [],
+  "next": "true-or-false",
+  "briefLen": 181,
+  "playText": "🐲 KCCH الجولة 1 من 10 💬 1/6 رقعة الشطرنج فيها ٦٤ مربع. ✓ صح ✕ غلط",
+  "ended": "natural",
+  "ms": 47037,
+  "headline": "محدش خلّص. كله ياخد صفر!",
+  "points": {
+   "pdd26fdadd0": 0,
+   "p080cfdaed2": 0,
+   "p862e49cda2": 0,
+   "pd466648c84": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "who-said-it",
+  "notes": [],
+  "next": "who-said-it",
+  "briefLen": 246,
+  "playText": "🐲 KCCH الجولة 1 من 10 💬 أغرب حاجة بتخاف منها؟ ابعت ←",
+  "ended": "natural",
+  "ms": 40130,
+  "headline": "محدش كتب كفاية. الجولة دي من غير نقط.",
+  "points": {
+   "pdd26fdadd0": 0,
+   "p080cfdaed2": 0,
+   "p862e49cda2": 0,
+   "pd466648c84": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "doodle-duel",
+  "notes": [],
+  "next": "doodle-duel",
+  "briefLen": 251,
+  "playText": "🐲 KCCH الجولة 1 من 10 💬 ارسم: «فسيخ» ضد بوت ممحاة تراجع امسح ابعت الرسمة ← لما الوقت يخلص، هتتبعت زي ما هي",
+  "ended": "skipped",
+  "ms": 56692,
+  "headline": "الجولة اتلغت. مفيش تغيير في النقط.",
+  "points": {
+   "pdd26fdadd0": 0,
+   "p080cfdaed2": 0,
+   "p862e49cda2": 0,
+   "pd466648c84": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "zoom-in",
+  "notes": [],
+  "next": "zoom-in",
+  "briefLen": 223,
+  "playText": "🐲 KCCH الجولة 1 من 10 💬 1/5 دي صورة إيه؟ (هي بتبعد شوية بشوية) 🐙 عربية فراولة بيتزا أخطبوط",
+  "ended": "natural",
+  "ms": 42032,
+  "headline": "محدش خلّص. كله ياخد صفر!",
+  "points": {
+   "pdd26fdadd0": 0,
+   "p080cfdaed2": 0,
+   "p862e49cda2": 0,
+   "pd466648c84": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "penalty-kicks",
+  "notes": [],
+  "next": "penalty-kicks",
+  "briefLen": 356,
+  "playText": "🐲 KCCH الجولة 1 من 10 💬 شوطة 1 من 6 🦊 كريم 0 ⚪ ⚪ ⚪ 🐲 سارة 0 ⚪ ⚪ ⚪ 🧤 انت الحارس! هتنط فين؟ اللي بيشوط: كريم · بيفكّر… 🐲 🧤 🧤 ⬅️ شمال 🧤 ⬆️ نص 🧤 يمين ➡️",
+  "ended": "skipped",
+  "ms": 56957,
+  "headline": "الجولة اتلغت. مفيش تغيير في النقط.",
+  "points": {
+   "pdd26fdadd0": 0,
+   "p080cfdaed2": 0,
+   "p862e49cda2": 0,
+   "pd466648c84": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "rock-paper-scissors",
+  "notes": [],
+  "next": "rock-paper-scissors",
+  "briefLen": 240,
+  "playText": "🐲 KCCH الجولة 1 من 10 💬 انت (0) ضد 🐙 بوت (0) أول واحد يكسب رميتين · رمية 1 ✊ حجرة ✋ ورقة ✌️ مقص",
+  "ended": "skipped",
+  "ms": 56810,
+  "headline": "الجولة اتلغت. مفيش تغيير في النقط.",
+  "points": {
+   "pdd26fdadd0": 0,
+   "p080cfdaed2": 0,
+   "p862e49cda2": 0,
+   "pd466648c84": 0
+  },
+  "errs": []
+ }
+]

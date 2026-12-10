@@ -1,0 +1,38 @@
+# R-17: tests + build on every pull request and on main. No deploy step: Render deploys are manual (docs/DEPLOY.md).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22] # package.json engines >=20; Render runs 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --include=dev
+      # test files spawn servers on random ports; run them one at a time so ports never collide
+      - run: npm run test:ci
+      - run: npm run build
+      # production dependencies must stay free of high/critical advisories
+      - run: npm audit --omit=dev --audit-level=high
+      # full report (dev tooling included) for visibility only; never blocks
+      - run: npm audit || true

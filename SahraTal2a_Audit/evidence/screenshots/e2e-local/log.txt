@@ -1,0 +1,24 @@
+[22:41:11] room KZHJ display ready in 2588 ms
+[22:41:13] joined سارة Pixel 5 2138 ms
+[22:41:15] joined كريم iPhone SE 2173 ms
+[22:41:18] joined منة Galaxy S9+ 2255 ms
+[22:41:20] joined عمرو iPhone 13 2802 ms
+[22:41:28] chat: display shows message = true
+[22:41:28] chat closed = false
+[22:41:29] start button text: يلا نبدأ 🚀
+[22:41:32] after long-press: سهرة طلقة 192.0.2.2:8799/?join=KZHJ 💬 1 يلا بينا! 🎉 كل واحد يقرا القواعد على موبايله ويدوس «أنا جاهز». 🦜 سارة 🐊 كريم 🦄 منة 🐼 عمرو اللي جاية ✅ صح ولا غلط س
+[22:41:36] display shows round 1
+[22:41:37] start tap -> round-1 screen 7685 ms
+[22:42:28] display shows round 2
+[22:42:29] RELOAD منة
+[22:42:31] after reload: room code visible = true 2566 ms
+[22:42:41] display shows round 3
+[22:42:42] OFFLINE 10s عمرو
+[22:43:00] back online
+[22:43:05] display shows round 4
+[22:44:47] display shows round 5
+[22:44:56] night ended detected
+[22:45:07] end-screen text (display): سهرة طلقة 192.0.2.2:8799/?join=KZHJ 💬 1 🏆 الجوايز 🏆 البطل 🐊 كريم 4 نقطة 🏆 البطل 🦄 منة 4 نقطة الترتيب 1 🐊 كريم 4 نقطة 2 🦄 منة 4 نقطة 3 🦜 سارة 3 نقطة 4 🐼 عمرو -1 نقطة نلعب تاني؟ رجّع الكل للأوضة
+[22:45:07] end-screen text (phone): 🦜 KZHJ الجولة 5 من 5 💬 🏆 الجوايز 🏆 البطل 🐊 كريم 4 نقطة 🏆 البطل 🦄 منة 4 نقطة الترتيب 1 🐊 كريم 4 نقطة 2 🦄 منة 4 نقطة 3 🦜 سارة 3 نقطة 4 🐼 عمرو -1 نقطة
+[22:45:07] night total ms 217705
+[22:45:07] errors []

@@ -1,0 +1,175 @@
+[
+ {
+  "id": "dont-let-go",
+  "notes": [],
+  "next": "dont-let-go",
+  "briefLen": 213,
+  "playText": "👽 KFGC الجولة 1 من 10 💬 دوس على الدايرة وخليك ماسك دوس هنا وخليك ماسك",
+  "ended": "natural",
+  "ms": 11274,
+  "headline": "اتهزوا: مضيف، بوت، سارة، كريم 😬",
+  "points": {
+   "p088e980a9b": 0,
+   "pd7e0596490": 0,
+   "pf0fa87acd7": 0,
+   "p03c40ec693": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "whack-a-mole",
+  "notes": [],
+  "next": "whack-a-mole",
+  "briefLen": 230,
+  "playText": "👽 KFGC الجولة 1 من 10 💬 0 اضرب الفيران، وسيب الـ💣 💣 🐭",
+  "ended": "natural",
+  "ms": 16668,
+  "headline": "محدش جاب نقط!",
+  "points": {
+   "p088e980a9b": 0,
+   "pd7e0596490": 0,
+   "pf0fa87acd7": 0,
+   "p03c40ec693": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "quick-math",
+  "notes": [],
+  "next": "quick-math",
+  "briefLen": 186,
+  "playText": "👽 KFGC الجولة 1 من 10 💬 1/5 52 + 25 = ؟ 87 79 86 77",
+  "ended": "natural",
+  "ms": 37024,
+  "headline": "محدش خلّص. كله ياخد صفر!",
+  "points": {
+   "p088e980a9b": 0,
+   "pd7e0596490": 0,
+   "pf0fa87acd7": 0,
+   "p03c40ec693": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "simon-says",
+  "notes": [],
+  "next": "simon-says",
+  "briefLen": 223,
+  "playText": "👽 KFGC الجولة 1 من 10 💬 كرّرها! 3 ألوان",
+  "ended": "skipped",
+  "ms": 55731,
+  "headline": "الجولة اتلغت. مفيش تغيير في النقط.",
+  "points": {
+   "p088e980a9b": 0,
+   "pd7e0596490": 0,
+   "pf0fa87acd7": 0,
+   "p03c40ec693": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "emoji-riddle",
+  "notes": [],
+  "next": "emoji-riddle",
+  "briefLen": 229,
+  "playText": "👽 KFGC الجولة 1 من 10 💬 1/5 فيلم مصري 👕📏💬💌 غبي منه فيه اللمبي إكس لارج كابتن مصر",
+  "ended": "natural",
+  "ms": 42033,
+  "headline": "محدش خلّص. كله ياخد صفر!",
+  "points": {
+   "p088e980a9b": 0,
+   "pd7e0596490": 0,
+   "pf0fa87acd7": 0,
+   "p03c40ec693": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "imposter",
+  "notes": [],
+  "next": "imposter",
+  "briefLen": 302,
+  "playText": "👽 KFGC الجولة 1 من 10 💬 👆 اضغط مطوّل عشان تشوف كلمتك لفّوا، كل واحد يقول كلمة واحدة 🦖 البداية مع كريم جاهز للتصويت 🐙 🐙 👽 🦖 0/4 جاهزين ⏳ مستنيين الباقي يخلّصوا… الجولة بتقفل بعد 117 ث",
+  "ended": "skipped",
+  "ms": 57514,
+  "headline": "الجولة اتلغت. مفيش تغيير في النقط.",
+  "points": {
+   "p088e980a9b": 0,
+   "pd7e0596490": 0,
+   "pf0fa87acd7": 0,
+   "p03c40ec693": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "order-up",
+  "notes": [],
+  "next": "order-up",
+  "briefLen": 238,
+  "playText": "👽 KFGC الجولة 1 من 10 💬 1/4 أنهي الطلب الصح؟ 🍟 بطاطس 🌽 دُرة 🥤 ساقع 🍟 بطاطس 🥔 شيبسي 🥤 ساقع 🍟 بطاطس 🌽 دُرة 💧 مية 🧆 طعمية 🌽 دُرة 🥤 ساقع",
+  "ended": "skipped",
+  "ms": 56362,
+  "headline": "الجولة اتلغت. مفيش تغيير في النقط.",
+  "points": {
+   "p088e980a9b": 0,
+   "pd7e0596490": 0,
+   "pf0fa87acd7": 0,
+   "p03c40ec693": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "hot-take",
+  "notes": [],
+  "next": "hot-take",
+  "briefLen": 239,
+  "playText": "👽 KFGC الجولة 1 من 10 💬 إنك تشوف موبايل شريكك ١ زفت ١٠ تحفة 1 2 3 4 5 6 7 8 9 10",
+  "ended": "natural",
+  "ms": 27048,
+  "headline": "محدش قيّم. كله ياخد صفر!",
+  "points": {
+   "p088e980a9b": 0,
+   "pd7e0596490": 0,
+   "pf0fa87acd7": 0,
+   "p03c40ec693": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "musical-chairs",
+  "notes": [],
+  "next": "musical-chairs",
+  "briefLen": 248,
+  "playText": "👽 KFGC الجولة 1 من 10 💬 جولة 1 من 3 🎵 🎶 🎵 💃 المزيكا شغالة… ارقص! استنى لحد ما الشاشة تقلب أخضر ويتكتب «المزيكا وقفت!»، وبعدين دوس على كرسي 🪑",
+  "ended": "natural",
+  "ms": 20653,
+  "headline": "محدش لقى كرسي!",
+  "points": {
+   "p088e980a9b": 0,
+   "pd7e0596490": 0,
+   "pf0fa87acd7": 0,
+   "p03c40ec693": 0
+  },
+  "errs": []
+ },
+ {
+  "id": "roulette",
+  "notes": [
+   "hscroll pixel5 +7px",
+   "hscroll se +31px"
+  ],
+  "next": "roulette",
+  "briefLen": 114,
+  "playText": "👽 KFGC الجولة 2 من 10 💬 العجلة بتلف… 🙏 🔻 🐙 🐙 👽 🦖",
+  "ended": "natural",
+  "ms": 10832,
+  "headline": "العجلة اختارت سارة: -2 نقطة 🎯",
+  "points": {
+   "p088e980a9b": 0,
+   "pd7e0596490": 0,
+   "pf0fa87acd7": -2,
+   "p03c40ec693": 0
+  },
+  "errs": []
+ }
+]

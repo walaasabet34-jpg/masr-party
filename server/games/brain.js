@@ -9,6 +9,8 @@ const sec = (n) => `${(n / 1000).toFixed(1)} ث`;
 // A "race": everyone answers the same list of questions; total time + 3s per mistake.
 export function race(def) {
   return {
+    // QA-11: a player with no input for 20 s no longer holds the race open (see Room.completionCtx)
+    afkMs: 20000,
     ...def,
     minPlayers: 2,
     setup: (ctx) => ({ qs: def.generate(ctx), startAt: null, progress: {} }),
@@ -28,6 +30,7 @@ export function race(def) {
       return { ...s, progress: { ...s.progress, [pid]: next } };
     },
     isComplete: (s, ctx) => ctx.players.every((p) => s.progress[p.id]?.doneAt != null),
+    isDone: (s, id) => s.progress[id]?.doneAt != null, // QA-11
     resolve(s, ctx) {
       const start = s.startAt ?? ctx.now;
       const rows = ctx.players.map((p) => {
@@ -293,6 +296,7 @@ export const simonSays = {
   kind: 'brain',
   minPlayers: 2,
   durationMs: 55000,
+  afkMs: 20000, // QA-11
   tagline: 'بص. افتكر. كرر.',
   howTo: 'كرّر الألوان اللي نوّرت على موبايلك بنفس الترتيب. كل مرة تجيبها صح، بيزيد لون. أول غلطة وتطلع برة.',
   rule: 'أقصر ذاكرة تاخد صفر.',
@@ -318,6 +322,7 @@ export const simonSays = {
     return { ...s, players: { ...s.players, [pid]: next } };
   },
   isComplete: (s, ctx) => ctx.players.every((p) => s.players[p.id]?.out),
+  isDone: (s, id) => !!s.players[id]?.out, // QA-11
   resolve(s, ctx) {
     const all = ctx.players.map((p) => ({ id: p.id, ...(s.players[p.id] ?? { cleared: 0, out: false, at: 0 }) }));
     const rows = all.map((x) => (x.cleared ? { id: x.id, status: 'ok', primary: x.cleared, tiebreak: x.at } : { id: x.id, status: 'out', primary: 0 }));

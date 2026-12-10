@@ -1,0 +1,24 @@
+[22:49:29] room YDTP display ready in 4146 ms
+[22:49:32] joined سارة Pixel 5 2947 ms
+[22:49:36] joined كريم iPhone SE 3236 ms
+[22:49:39] joined منة Galaxy S9+ 3242 ms
+[22:49:42] joined عمرو iPhone 13 3400 ms
+[22:49:49] chat: display shows message = true
+[22:49:50] chat closed = false
+[22:49:51] start button text: يلا نبدأ 🚀
+[22:49:53] after long-press: سهرة طلقة masr-party.onrender.com/?join=YDTP 💬 1 يلا بينا! 🎉 كل واحد يقرا القواعد على موبايله ويدوس «أنا جاهز». 🐊 سارة 🐷 كريم 🐷 منة 🐯 عمرو اللي جاية 👆 دو
+[22:49:56] display shows round 1
+[22:49:57] start tap -> round-1 screen 6733 ms
+[22:50:38] display shows round 2
+[22:50:39] RELOAD منة
+[22:50:42] after reload: room code visible = true 3142 ms
+[22:50:51] display shows round 3
+[22:50:53] OFFLINE 10s عمرو
+[22:51:11] back online
+[22:51:14] display shows round 4
+[22:52:08] display shows round 5
+[22:53:50] night ended detected
+[22:54:00] end-screen text (display): سهرة طلقة masr-party.onrender.com/?join=YDTP 💬 1 🏆 الجوايز 🏆 البطل 🐷 كريم 4 نقطة الترتيب 1 🐷 كريم 4 نقطة 2 🐊 سارة 2 نقطة 3 🐷 منة 1 نقطة 4 🐯 عمرو 1 نقطة نلعب تاني؟ رجّع الكل للأوضة
+[22:54:00] end-screen text (phone): 🐊 YDTP الجولة 5 من 5 💬 🏆 الجوايز 🏆 البطل 🐷 كريم 4 نقطة الترتيب 1 🐷 كريم 4 نقطة 2 🐊 سارة 2 نقطة 3 🐷 منة 1 نقطة 4 🐯 عمرو 1 نقطة
+[22:54:00] night total ms 249813
+[22:54:00] errors ["display: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","display: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","display: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","display: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","سارة: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","سارة: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","سارة: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","سارة: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","كريم: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","كريم: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","كريم: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","كريم: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","منة: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","منة: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","منة: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","منة: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","عمرو: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","عمرو: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","عمرو: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED","عمرو: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"]

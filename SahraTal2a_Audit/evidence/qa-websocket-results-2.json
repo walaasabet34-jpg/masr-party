@@ -1,0 +1,26 @@
+[
+ {
+  "id": "QA-08",
+  "title": "room:peek leaks player names; codes guessable (23^4=279,841)",
+  "outcome": "RISK",
+  "detail": "300 peeks in 9347 ms on one socket; peek of a real code returns names: [\"H\",\"P1\"]"
+ },
+ {
+  "id": "QA-09",
+  "title": "Mission target loses 1 point by confirming; denying is free",
+  "outcome": "DESIGN-RISK",
+  "detail": "target denied; claimer points=0"
+ },
+ {
+  "id": "QA-10",
+  "title": "Duplicate player names allowed in same room",
+  "outcome": "CONFIRMED-ISSUE",
+  "detail": "two players called أحمد — votes/results become ambiguous"
+ },
+ {
+  "id": "QA-11",
+  "title": "One idle player keeps Simon Says running to its full timer",
+  "outcome": "CONFIRMED-ISSUE",
+  "detail": "two players out in <1 s, round ended after 57 s"
+ }
+]
