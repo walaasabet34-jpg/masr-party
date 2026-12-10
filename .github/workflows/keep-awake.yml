@@ -1,20 +1,97 @@
 # Keeps the free Render instance awake so the first visitor doesn't wait for a cold start.
-# Render's free plan sleeps after 15 minutes without traffic; this pings the health check
-# roughly every 10 minutes. GitHub may delay scheduled runs, and disables them after
-# 60 days without repository activity (re-enable from the Actions tab).
+#
+# Why: Render's free plan sleeps after ~15 minutes without traffic, and a cold start takes
+# about a minute. A plain `schedule` cron is not enough: GitHub runs scheduled workflows on a
+# best-effort basis and in practice ran our "*/10" cron only ~2 times a day.
+#
+# How: one long-running job pings /api/health every ~4 minutes for ~5h45m (under the 6h job
+# limit), then re-dispatches this workflow with `workflow_dispatch` using GITHUB_TOKEN, so a
+# new pinger takes over. The `schedule` below is only a fallback that restarts the chain if
+# it ever breaks; it exits right away when a pinger is already running.
+#
+# This is an interim workaround. The proper fix is a paid always-on Render instance
+# (e.g. the Starter plan), after which this workflow should be deleted.
+# Note: GitHub disables scheduled workflows after 60 days without repository activity
+# (re-enable from the Actions tab).
 name: keep-awake
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
+    inputs:
+      chained:
+        description: 'Set by the previous pinger when it hands over (skips the duplicate check)'
+        type: boolean
+        default: false
 
-permissions: {}
+permissions:
+  actions: write
+
+env:
+  HEALTH_URL: https://masr-party.onrender.com/api/health
+  WORKFLOW_FILE: keep-awake.yml
 
 jobs:
-  ping:
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 3
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
     steps:
-      - name: Ping health check
-        run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 https://masr-party.onrender.com/api/health
+      - name: Skip if another pinger is already active
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHAINED: ${{ inputs.chained }}
+        run: |
+          if [ "$CHAINED" = "true" ]; then
+            echo "Chained hand-over run; continuing."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          others=0
+          for status in in_progress queued; do
+            n=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/${WORKFLOW_FILE}/runs?status=${status}&per_page=50" \
+                  --jq "[.workflow_runs[] | select(.id != ${GITHUB_RUN_ID})] | length" || echo 0)
+            others=$((others + n))
+          done
+          if [ "$others" -gt 0 ]; then
+            echo "Another keep-awake run is active ($others); nothing to do."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "No active pinger; starting a new chain."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  ping:
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    concurrency:
+      group: keep-awake-pinger
+      cancel-in-progress: false
+    steps:
+      - name: Ping health check every ~4 minutes for ~5h45m
+        run: |
+          end=$((SECONDS + 345 * 60))
+          i=0
+          while [ "$SECONDS" -lt "$end" ]; do
+            i=$((i + 1))
+            if body=$(curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 90 "$HEALTH_URL"); then
+              echo "$(date -u +%FT%TZ) ping #$i ok: $body"
+            else
+              echo "::warning::$(date -u +%FT%TZ) ping #$i failed"
+            fi
+            sleep 240
+          done
+
+      - name: Hand over to a new pinger
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/${WORKFLOW_FILE}/dispatches" \
+            -f ref="${GITHUB_REF_NAME}" -f 'inputs[chained]=true'
+          echo "Dispatched the next keep-awake run."
